@@ -29,6 +29,9 @@ export interface Pack {
 export interface Img {
   src: string;
   alt: string;
+  /** Intrinsic size: gives the image its natural height (w-full h-auto). */
+  width?: number;
+  height?: number;
 }
 
 export interface Copy {
@@ -76,14 +79,15 @@ export interface Market {
 }
 
 const IMG = {
-  problem1: "/products/socket-wrench-problem-1.webp",
-  problem2: "/products/socket-wrench-problem-2.webp",
-  problem3: "/products/socket-wrench-problem-3.webp",
-  solution1: "/products/socket-wrench-solution-1.webp",
-  solution2: "/products/socket-wrench-solution-2.webp",
-  demo: "/products/socket-wrench-demo.webp",
-  before: "/products/socket-wrench-compare-before.webp",
-  after: "/products/socket-wrench-compare-after.webp",
+  problem1: { src: "/products/socket-wrench-problem-1-hd.webp", width: 800, height: 616 },
+  problem2: { src: "/products/socket-wrench-problem-2-hd.webp", width: 800, height: 616 },
+  problem3: { src: "/products/socket-wrench-problem-3-hd.webp", width: 800, height: 616 },
+  solution1: { src: "/products/socket-wrench-solution-1-hd.webp", width: 800, height: 800 },
+  solution2: { src: "/products/socket-wrench-solution-2-hd.webp", width: 800, height: 481 },
+  demo: { src: "/products/socket-wrench-demo-hd.webp", width: 500, height: 650 },
+  // Fixed-ratio frames (no intrinsic size needed).
+  before: { src: "/products/socket-wrench-compare-before.webp" },
+  after: { src: "/products/socket-wrench-compare-after.webp" },
 };
 
 const FR: Copy = {
@@ -98,37 +102,37 @@ const FR: Copy = {
   problemText: "La clé glisse, le boulon s'arrondit, et le temps file.",
   problemImages: [
     {
-      src: IMG.problem1,
+      ...IMG.problem1,
       alt: "Un mécanicien frustré qui peine à desserrer un boulon dans un moteur",
     },
-    { src: IMG.problem2, alt: "Une clé plate qui glisse sur un boulon rouillé" },
+    { ...IMG.problem2, alt: "Une clé plate qui glisse sur un boulon rouillé" },
     {
-      src: IMG.problem3,
+      ...IMG.problem3,
       alt: "Une pièce métallique abîmée par une clé qui a dérapé",
     },
   ],
   solutionTitle: "La solution : une clé, tous les boulons",
   solutionImage: {
-    src: IMG.solution1,
+    ...IMG.solution1,
     alt: "La clé universelle qui serre fermement un écrou",
   },
   demoTitle: "Voyez-la en action",
   demo: {
-    src: IMG.demo,
+    ...IMG.demo,
     alt: "La clé universelle en action, vue de près",
   },
   uses: {
-    src: IMG.solution2,
+    ...IMG.solution2,
     alt: "La clé montée sur une perceuse et sur un cliquet, pour la voiture et le vélo",
   },
   compareTitle: "Une pièce au lieu d'une caisse à outils",
   compareBefore: {
-    src: IMG.before,
+    ...IMG.before,
     alt: "Une caisse à outils encombrée de douilles de toutes tailles",
     label: "Avant : caisse pleine",
   },
   compareAfter: {
-    src: IMG.after,
+    ...IMG.after,
     alt: "La clé universelle compacte, une seule pièce pour toutes les tailles",
     label: "Après : une seule clé",
   },
@@ -173,37 +177,37 @@ const EN: Copy = {
   problemText: "The wrench slips, the bolt rounds off, and time flies.",
   problemImages: [
     {
-      src: IMG.problem1,
+      ...IMG.problem1,
       alt: "A frustrated mechanic struggling to loosen a bolt inside an engine",
     },
-    { src: IMG.problem2, alt: "A flat wrench slipping on a rusty bolt" },
+    { ...IMG.problem2, alt: "A flat wrench slipping on a rusty bolt" },
     {
-      src: IMG.problem3,
+      ...IMG.problem3,
       alt: "A metal part damaged by a wrench that slipped",
     },
   ],
   solutionTitle: "The fix: one wrench, every bolt",
   solutionImage: {
-    src: IMG.solution1,
+    ...IMG.solution1,
     alt: "The universal wrench gripping a nut firmly",
   },
   demoTitle: "See it in action",
   demo: {
-    src: IMG.demo,
+    ...IMG.demo,
     alt: "The universal wrench in action, close up",
   },
   uses: {
-    src: IMG.solution2,
+    ...IMG.solution2,
     alt: "The wrench fitted on a drill and on a ratchet, for the car and the bike",
   },
   compareTitle: "One piece instead of a toolbox",
   compareBefore: {
-    src: IMG.before,
+    ...IMG.before,
     alt: "A cluttered toolbox full of sockets of every size",
     label: "Before: a full box",
   },
   compareAfter: {
-    src: IMG.after,
+    ...IMG.after,
     alt: "The compact universal wrench, one piece for every size",
     label: "After: one wrench",
   },
@@ -242,37 +246,37 @@ const SW: Copy = {
   problemText: "Spana inateleza, boliti inaharibika, na muda unapotea.",
   problemImages: [
     {
-      src: IMG.problem1,
+      ...IMG.problem1,
       alt: "Fundi aliyekasirika akihangaika kulegeza boliti ndani ya injini",
     },
-    { src: IMG.problem2, alt: "Spana ya kawaida ikiteleza kwenye boliti yenye kutu" },
+    { ...IMG.problem2, alt: "Spana ya kawaida ikiteleza kwenye boliti yenye kutu" },
     {
-      src: IMG.problem3,
+      ...IMG.problem3,
       alt: "Kipande cha chuma kilichoharibiwa na spana iliyoteleza",
     },
   ],
   solutionTitle: "Suluhisho: spana moja, boliti zote",
   solutionImage: {
-    src: IMG.solution1,
+    ...IMG.solution1,
     alt: "Spana ya kila ukubwa ikishika nati kwa nguvu",
   },
   demoTitle: "Iangalie ikifanya kazi",
   demo: {
-    src: IMG.demo,
+    ...IMG.demo,
     alt: "Spana ya kila ukubwa ikifanya kazi, kwa karibu",
   },
   uses: {
-    src: IMG.solution2,
+    ...IMG.solution2,
     alt: "Spana ikiwa kwenye drili na kwenye ratchet, kwa gari na baiskeli",
   },
   compareTitle: "Kipande kimoja badala ya kisanduku cha zana",
   compareBefore: {
-    src: IMG.before,
+    ...IMG.before,
     alt: "Kisanduku cha zana kilichojaa soketi za kila ukubwa",
     label: "Kabla: kisanduku kizima",
   },
   compareAfter: {
-    src: IMG.after,
+    ...IMG.after,
     alt: "Spana ndogo ya kila ukubwa, kipande kimoja kwa saizi zote",
     label: "Baada: spana moja",
   },

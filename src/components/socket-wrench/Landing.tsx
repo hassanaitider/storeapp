@@ -14,34 +14,55 @@ import {
   type Lang,
 } from "./market";
 
-/** Responsive framed image. `ratio` is a Tailwind aspect class. */
+/**
+ * Full-width image: fills the page column (w-full), natural height (h-auto).
+ * Pass `ratio` only for fixed-ratio frames (e.g. side-by-side comparison).
+ */
 function Pic({
   src,
   alt,
+  width,
+  height,
   ratio,
   priority,
   unoptimized,
 }: {
   src: string;
   alt: string;
-  ratio: string;
+  width?: number;
+  height?: number;
+  ratio?: string;
   priority?: boolean;
   unoptimized?: boolean;
 }) {
+  if (ratio || !width || !height) {
+    return (
+      <div
+        className={`relative w-full overflow-hidden rounded-xl bg-white ${ratio ?? "aspect-[4/3]"}`}
+      >
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          priority={priority}
+          unoptimized={unoptimized}
+          sizes="(min-width: 768px) 384px, 50vw"
+          className="object-cover"
+        />
+      </div>
+    );
+  }
   return (
-    <div
-      className={`relative w-full overflow-hidden rounded-xl bg-white ${ratio}`}
-    >
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        priority={priority}
-        unoptimized={unoptimized}
-        sizes="(min-width: 768px) 768px, 100vw"
-        className="object-cover"
-      />
-    </div>
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      priority={priority}
+      unoptimized={unoptimized}
+      sizes="(min-width: 768px) 768px, 100vw"
+      className="h-auto w-full rounded-xl bg-white object-cover"
+    />
   );
 }
 
@@ -72,8 +93,7 @@ export function Landing({
 
   const copy = getCopy(lang);
   const price = formatMoney(market.packs[0].price, market, lang);
-  const [problemMain, ...problemRest] = copy.problemImages;
-
+  
   return (
     <main
       dir="ltr"
@@ -92,7 +112,8 @@ export function Landing({
           <Pic
             src="/products/socket-wrench-main.webp"
             alt={copy.imageAlt}
-            ratio="aspect-square"
+            width={800}
+            height={800}
             priority
           />
         </div>
@@ -115,12 +136,9 @@ export function Landing({
         </h2>
         <p className="mt-1 text-base text-[var(--muted)]">{copy.problemText}</p>
         <div className="mt-3 space-y-2">
-          <Pic {...problemMain} ratio="aspect-[4/3]" />
-          <div className="grid grid-cols-2 gap-2">
-            {problemRest.map((img) => (
-              <Pic key={img.src} {...img} ratio="aspect-[4/3]" />
-            ))}
-          </div>
+          {copy.problemImages.map((img) => (
+            <Pic key={img.src} {...img} />
+          ))}
         </div>
       </section>
 
@@ -129,8 +147,8 @@ export function Landing({
         <h2 id="sw-solution" className="text-xl font-bold text-[var(--fg)]">
           {copy.solutionTitle}
         </h2>
-        <div className="mx-auto mt-3 md:max-w-sm">
-          <Pic {...copy.solutionImage} ratio="aspect-square" />
+        <div className="mt-3">
+          <Pic {...copy.solutionImage} />
         </div>
         <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
           {copy.benefitsTitle}
@@ -152,12 +170,12 @@ export function Landing({
         <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
           {copy.demoTitle}
         </h3>
-        <div className="mx-auto mt-3 md:max-w-sm">
+        <div className="mt-3">
           {/* The only animated file on the page: not optimized, to keep motion. */}
-          <Pic {...copy.demo} ratio="aspect-[4/5]" unoptimized />
+          <Pic {...copy.demo} unoptimized />
         </div>
         <div className="mt-3">
-          <Pic {...copy.uses} ratio="aspect-[5/3]" />
+          <Pic {...copy.uses} />
         </div>
       </section>
 
