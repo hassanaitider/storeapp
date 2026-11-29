@@ -1,40 +1,33 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { formatLocalAmount } from "@/lib/currency";
-import { PACKS } from "@/components/test-organizer/packs";
+import Link from "next/link";
 import { OrderForm } from "@/components/test-organizer/OrderForm";
 import { StickyCta } from "@/components/test-organizer/StickyCta";
+import {
+  MARKETS,
+  formatMoney,
+  resolveMarket,
+} from "@/components/test-organizer/market";
 
 export const metadata: Metadata = {
   title: "Test Organizer",
-  description: "Page de test indépendante — organisateur de rangement.",
+  description: "Standalone test landing page: storage organizer.",
   robots: { index: false, follow: false },
 };
 
-const FEATURES = [
-  {
-    image: "/products/storage-organizer-features-optimized.webp",
-    title: "Tout à portée de main",
-    text: "Des compartiments pensés pour ranger et retrouver vos affaires en un clin d'œil.",
-  },
-  {
-    image: "/products/storage-organizer-foldable-optimized.webp",
-    title: "Pliable et compact",
-    text: "Il se plie quand vous n'en avez pas besoin et ne prend presque aucune place.",
-  },
-  {
-    image: "/products/storage-organizer-stack-optimized.webp",
-    title: "Empilable",
-    text: "Superposez plusieurs unités pour gagner de la place sans perdre en accessibilité.",
-  },
-];
+export default async function TestOrganizerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ country?: string | string[] }>;
+}) {
+  const market = resolveMarket((await searchParams).country);
+  const { copy } = market;
+  const price = formatMoney(market.packs[0].price, market);
 
-export default async function TestOrganizerPage() {
-  const price = formatLocalAmount(PACKS[0].priceXOF, "XOF", "fr");
   return (
     <main
       dir="ltr"
-      lang="fr"
+      lang={copy.htmlLang}
       className="mx-auto w-full max-w-md px-4 pb-24 pt-4 md:max-w-3xl md:pt-8"
     >
       {/* 1. Image first, then title (Mobile First) */}
@@ -42,7 +35,7 @@ export default async function TestOrganizerPage() {
         <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-white md:max-w-md">
           <Image
             src="/products/storage-organizer-after-optimized.webp"
-            alt="Organisateur de rangement"
+            alt={copy.imageAlt}
             fill
             priority
             sizes="(min-width: 768px) 768px, 100vw"
@@ -53,36 +46,34 @@ export default async function TestOrganizerPage() {
           id="to-title"
           className="mt-4 text-2xl font-bold leading-tight text-[var(--fg)] md:text-4xl"
         >
-          Organisateur de rangement
+          {copy.title}
         </h1>
-        <p className="mt-2 text-base text-[var(--muted)]">
-          Un espace net, une maison plus simple. Paiement à la livraison.
-        </p>
+        <p className="mt-2 text-base text-[var(--muted)]">{copy.tagline}</p>
         <p className="mt-3 text-3xl font-bold text-[var(--accent-dark)]">
           {price}
         </p>
         <a
-          href="#commander"
+          href="#order"
           className="mt-4 flex w-full items-center justify-center rounded-xl bg-[var(--accent)] px-6 py-4 text-base font-bold text-white md:w-auto md:inline-flex"
         >
-          Commander maintenant
+          {copy.cta}
         </a>
       </section>
 
       {/* 2. Before / after */}
-      <section className="mt-10" aria-label="Avant et après">
+      <section className="mt-10" aria-label={copy.beforeAfterLabel}>
         <div className="grid grid-cols-2 gap-2">
           {[
             {
               src: "/products/storage-organizer-before-optimized.webp",
-              label: "Avant",
+              label: copy.before,
             },
             {
               src: "/products/storage-organizer-after-optimized.webp",
-              label: "Après",
+              label: copy.after,
             },
           ].map((item) => (
-            <figure key={item.label} className="relative">
+            <figure key={item.src} className="relative">
               <div className="relative aspect-square overflow-hidden rounded-xl bg-white">
                 <Image
                   src={item.src}
@@ -102,16 +93,13 @@ export default async function TestOrganizerPage() {
 
       {/* 3. Product explanation: animated demo */}
       <section className="mt-10" aria-labelledby="to-demo-title">
-        <h2
-          id="to-demo-title"
-          className="text-xl font-bold text-[var(--fg)]"
-        >
-          Découvrez-le en un coup d&apos;œil
+        <h2 id="to-demo-title" className="text-xl font-bold text-[var(--fg)]">
+          {copy.demoTitle}
         </h2>
         <div className="relative mx-auto mt-3 aspect-square w-full overflow-hidden rounded-xl bg-white md:max-w-sm">
           <Image
             src="/products/organizer-demo.gif"
-            alt="Démonstration animée de l'organisateur de rangement : avant, fonctions, pliage, empilage et résultat"
+            alt={copy.demoAlt}
             fill
             unoptimized
             sizes="(min-width: 768px) 384px, 100vw"
@@ -121,9 +109,9 @@ export default async function TestOrganizerPage() {
       </section>
 
       {/* 4. Features */}
-      <section className="mt-10 space-y-8" aria-label="Avantages">
-        {FEATURES.map((f) => (
-          <article key={f.title}>
+      <section className="mt-10 space-y-8">
+        {copy.features.map((f) => (
+          <article key={f.image}>
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-white">
               <Image
                 src={f.image}
@@ -139,21 +127,41 @@ export default async function TestOrganizerPage() {
         ))}
       </section>
 
-      {/* 5. Order anchor (checkout is intentionally not wired: test page) */}
+      {/* 5. Order (key resets the form when the market changes) */}
       <section
-        id="commander"
+        id="order"
         className="mt-10 rounded-2xl bg-[var(--sand)] p-5 text-center"
       >
-        <h2 className="text-xl font-bold text-[var(--fg)]">
-          Livraison rapide · Paiement à la livraison
-        </h2>
+        <h2 className="text-xl font-bold text-[var(--fg)]">{copy.orderTitle}</h2>
         <div className="mt-4">
-          <OrderForm country="SN" />
+          <OrderForm key={market.key} marketKey={market.key} />
         </div>
       </section>
 
+      {/* Market switch (test page) */}
+      <nav
+        aria-label={copy.marketLabel}
+        className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm"
+      >
+        <span className="text-[var(--muted)]">{copy.marketLabel}:</span>
+        {Object.values(MARKETS).map((m) => (
+          <Link
+            key={m.key}
+            href={`/test-organizer?country=${m.key}`}
+            aria-current={m.key === market.key ? "page" : undefined}
+            className={`rounded-full px-3 py-1.5 font-semibold ${
+              m.key === market.key
+                ? "bg-[var(--accent)] text-white"
+                : "bg-white text-[var(--fg)]"
+            }`}
+          >
+            {m.switchLabel}
+          </Link>
+        ))}
+      </nav>
+
       {/* Sticky CTA, mobile only */}
-      <StickyCta label="Commander maintenant" />
+      <StickyCta label={copy.cta} targetId="order" />
     </main>
   );
 }

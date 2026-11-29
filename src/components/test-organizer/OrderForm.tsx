@@ -3,8 +3,13 @@
 import { useState } from "react";
 import type { CountryCode } from "@/lib/types";
 import { TEST_ORGANIZER_ID } from "@/lib/seed-test-organizer";
-import { formatLocalAmount } from "@/lib/currency";
-import { PACKS, XOF_PER_USD, packSavingsXOF } from "./packs";
+import {
+  MARKETS,
+  formatMoney,
+  packSavings,
+  priceUSD,
+  type MarketKey,
+} from "./market";
 
 /** Same rule as @/lib/checkout-phone (Morocco = 10 digits); inlined to keep this page standalone. */
 function isValidCheckoutPhone(phone: string, country: CountryCode): boolean {
@@ -23,7 +28,9 @@ function isValidCheckoutPhone(phone: string, country: CountryCode): boolean {
  */
 const DRY_RUN = true;
 
-export function OrderForm({ country }: { country: CountryCode }) {
+export function OrderForm({ marketKey }: { marketKey: MarketKey }) {
+  const market = MARKETS[marketKey];
+  const { copy, packs, country } = market;
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
@@ -32,18 +39,20 @@ export function OrderForm({ country }: { country: CountryCode }) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const pack = packs[packIndex];
+  const packLabel = copy.piece(pack.quantity);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!name.trim() || !city.trim()) {
-      setError("Veuillez remplir tous les champs.");
+      setError(copy.fillAll);
       return;
     }
     if (!isValidCheckoutPhone(phone, country)) {
-      setError("Numéro de téléphone invalide.");
+      setError(copy.badPhone);
       return;
     }
-    const pack = PACKS[packIndex];
     setBusy(true);
     try {
       if (!DRY_RUN) {
@@ -57,8 +66,7 @@ export function OrderForm({ country }: { country: CountryCode }) {
               {
                 productId: TEST_ORGANIZER_ID,
                 quantity: pack.quantity,
-                lineTotalUSD:
-                  Math.round((pack.priceXOF / XOF_PER_USD) * 100) / 100,
+                lineTotalUSD: priceUSD(market, pack.price),
               },
             ],
             customer: { name, phone, city, address: "" },
@@ -68,7 +76,7 @@ export function OrderForm({ country }: { country: CountryCode }) {
       }
       setDone(true);
     } catch {
-      setError("Une erreur est survenue. Réessayez.");
+      setError(copy.error);
     } finally {
       setBusy(false);
     }
@@ -77,10 +85,10 @@ export function OrderForm({ country }: { country: CountryCode }) {
   if (done) {
     return (
       <p className="rounded-xl bg-white p-4 text-center font-semibold text-[var(--accent-dark)]">
-        Merci {name} ! Commande de {PACKS[packIndex].label} ({formatLocalAmount(PACKS[packIndex].priceXOF, "XOF", "fr")}). Nous vous appellerons pour confirmer.
+        {copy.thanks(name, packLabel, formatMoney(pack.price, market))}
         {DRY_RUN && (
           <span className="mt-1 block text-xs font-normal text-[var(--muted)]">
-            (Mode test : aucune commande envoyée)
+            {copy.testMode}
           </span>
         )}
       </p>
@@ -94,18 +102,16 @@ export function OrderForm({ country }: { country: CountryCode }) {
     <form onSubmit={onSubmit} className="space-y-3 text-left" noValidate>
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm font-bold text-[var(--fg)]">
-          Choisissez votre pack
+          {copy.choosePack}
         </legend>
-        {PACKS.map((pack, i) => {
+        {packs.map((p, i) => {
           const selected = i === packIndex;
-          const savings = packSavingsXOF(pack);
+          const savings = packSavings(market, p);
           return (
             <label
-              key={pack.quantity}
+              key={p.quantity}
               className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 bg-white px-4 py-3 ${
-                selected
-                  ? "border-[var(--accent)]"
-                  : "border-transparent"
+                selected ? "border-[var(--accent)]" : "border-transparent"
               }`}
             >
               <span className="flex items-center gap-3">
@@ -118,17 +124,17 @@ export function OrderForm({ country }: { country: CountryCode }) {
                 />
                 <span>
                   <span className="block text-base font-bold text-[var(--fg)]">
-                    {pack.label}
+                    {copy.piece(p.quantity)}
                   </span>
                   {savings > 0 && (
                     <span className="block text-xs font-semibold text-[var(--accent-dark)]">
-                      Économisez {formatLocalAmount(savings, "XOF", "fr")}
+                      {copy.save(formatMoney(savings, market))}
                     </span>
                   )}
                 </span>
               </span>
               <span className="text-base font-bold text-[var(--fg)]">
-                {formatLocalAmount(pack.priceXOF, "XOF", "fr")}
+                {formatMoney(p.price, market)}
               </span>
             </label>
           );
@@ -136,14 +142,14 @@ export function OrderForm({ country }: { country: CountryCode }) {
       </fieldset>
       <input
         className={field}
-        placeholder="Nom complet"
+        placeholder={copy.name}
         autoComplete="name"
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <input
         className={field}
-        placeholder="Téléphone"
+        placeholder={copy.phone}
         type="tel"
         inputMode="tel"
         autoComplete="tel"
@@ -152,7 +158,7 @@ export function OrderForm({ country }: { country: CountryCode }) {
       />
       <input
         className={field}
-        placeholder="Ville"
+        placeholder={copy.city}
         autoComplete="address-level2"
         value={city}
         onChange={(e) => setCity(e.target.value)}
@@ -167,7 +173,7 @@ export function OrderForm({ country }: { country: CountryCode }) {
         disabled={busy}
         className="flex w-full items-center justify-center rounded-xl bg-[var(--accent)] py-4 text-base font-bold text-white disabled:opacity-60"
       >
-        {busy ? "Envoi…" : `Commander · ${formatLocalAmount(PACKS[packIndex].priceXOF, "XOF", "fr")}`}
+        {busy ? copy.sending : copy.submit(formatMoney(pack.price, market))}
       </button>
     </form>
   );

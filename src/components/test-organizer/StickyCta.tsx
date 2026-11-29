@@ -6,12 +6,12 @@ import { useEffect, useState } from "react";
  * Mobile sticky CTA. Hides while the order form or the site footer is on
  * screen so it never covers them.
  */
-export function StickyCta({ label }: { label: string }) {
+export function StickyCta({ label, targetId = "commander" }: { label: string; targetId?: string }) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     const targets: Element[] = [];
-    const order = document.getElementById("commander");
+    const order = document.getElementById(targetId);
     const footer = document.querySelector("footer");
     if (order) targets.push(order);
     if (footer) targets.push(footer);
@@ -31,7 +31,7 @@ export function StickyCta({ label }: { label: string }) {
     );
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [targetId]);
 
   return (
     <div
@@ -41,7 +41,7 @@ export function StickyCta({ label }: { label: string }) {
       }`}
     >
       <a
-        href="#commander"
+        href={`#${targetId}`}
         tabIndex={hidden ? -1 : 0}
         className="flex w-full items-center justify-center rounded-xl bg-[var(--accent)] py-3.5 text-base font-bold text-white"
       >
