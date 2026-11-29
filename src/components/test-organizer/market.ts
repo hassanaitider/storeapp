@@ -5,7 +5,7 @@ import type { CountryCode, CurrencyCode } from "@/lib/types";
  * Markets supported by the standalone test-organizer landing page.
  * Add a market (e.g. TZ / TZS) by adding an entry here with its own prices.
  */
-export type MarketKey = "SN" | "KE";
+export type MarketKey = "SN" | "KE" | "TZ";
 export type PageLocale = "fr" | "en";
 
 export interface Pack {
@@ -174,13 +174,28 @@ export const MARKETS: Record<MarketKey, Market> = {
     ],
     copy: EN,
   },
+  TZ: {
+    key: "TZ",
+    country: "TZ",
+    currency: "TZS",
+    locale: "en",
+    switchLabel: "Tanzania · EN",
+    packs: [
+      { quantity: 1, price: 82500 },
+      { quantity: 2, price: 148500 },
+      { quantity: 3, price: 198000 },
+    ],
+    copy: EN,
+  },
 };
 
 export const DEFAULT_MARKET: MarketKey = "SN";
 
 export function resolveMarket(value: string | string[] | undefined): Market {
   const v = (Array.isArray(value) ? value[0] : value)?.toUpperCase();
-  return v === "KE" || v === "SN" ? MARKETS[v] : MARKETS[DEFAULT_MARKET];
+  return v === "KE" || v === "SN" || v === "TZ"
+    ? MARKETS[v]
+    : MARKETS[DEFAULT_MARKET];
 }
 
 /** "22 000 XOF" (fr) / "2,900 KES" (en): amount + ISO code, no decimals. */
