@@ -17,6 +17,11 @@ export interface Pack {
   price: number;
 }
 
+export interface Img {
+  src: string;
+  alt: string;
+}
+
 export interface Copy {
   htmlLang: string;
   imageAlt: string;
@@ -24,7 +29,19 @@ export interface Copy {
   tagline: string;
   cta: string;
   benefitsTitle: string;
-  demoImages: { src: string; alt: string }[];
+  problemTitle: string;
+  problemText: string;
+  /** [0] full width, the rest in a 2-column grid. */
+  problemImages: Img[];
+  solutionTitle: string;
+  solutionImage: Img;
+  /** The only animated file allowed on the page. */
+  demo: Img;
+  demoTitle: string;
+  uses: Img;
+  compareTitle: string;
+  compareBefore: Img & { label: string };
+  compareAfter: Img & { label: string };
   benefits: { title: string; text: string }[];
   orderTitle: string;
   choosePack: string;
@@ -61,12 +78,48 @@ const FR: Copy = {
     "La clé universelle qui se monte sur votre perceuse. Plus besoin de toute une caisse à outils. Paiement à la livraison.",
   cta: "Commander maintenant",
   benefitsTitle: "Pourquoi vous allez l'adopter",
-  demoImages: [
+  problemTitle: "Vous connaissez ça ?",
+  problemText:
+    "La clé classique glisse, la tête du boulon s'arrondit, et vous perdez des heures pour une simple vis.",
+  problemImages: [
     {
-      src: "/products/socket-wrench-demo-2.webp",
-      alt: "La clé en action sur un écrou sous un véhicule",
+      src: "/products/socket-wrench-problem-1.webp",
+      alt: "Un mécanicien frustré qui peine à desserrer un boulon dans un moteur",
+    },
+    {
+      src: "/products/socket-wrench-problem-2.webp",
+      alt: "Une clé plate qui glisse sur un boulon rouillé",
+    },
+    {
+      src: "/products/socket-wrench-problem-3.webp",
+      alt: "Une pièce métallique abîmée par une clé qui a dérapé",
     },
   ],
+  solutionTitle: "La solution : une seule clé, qui agrippe tout",
+  solutionImage: {
+    src: "/products/socket-wrench-solution-1.webp",
+    alt: "La clé universelle qui serre fermement un écrou",
+  },
+  demoTitle: "Voyez-la à l'œuvre",
+  demo: {
+    src: "/products/socket-wrench-demo-2.webp",
+    alt: "La clé en action sur un écrou sous un véhicule",
+  },
+  uses: {
+    src: "/products/socket-wrench-solution-2.webp",
+    alt: "La clé montée sur une perceuse et sur un cliquet, pour la voiture et le vélo",
+  },
+  compareTitle: "Une caisse à outils entière… ou une seule pièce",
+  compareBefore: {
+    src: "/products/socket-wrench-compare-before.webp",
+    alt: "Une caisse à outils encombrée de douilles de toutes tailles",
+    label: "Avant : une caisse pleine de douilles",
+  },
+  compareAfter: {
+    src: "/products/socket-wrench-compare-after.webp",
+    alt: "La clé universelle compacte, une seule pièce pour toutes les tailles",
+    label: "Après : une seule clé compacte",
+  },
   benefits: [
     {
       title: "Vis et écrous abîmés ? Ça passe.",

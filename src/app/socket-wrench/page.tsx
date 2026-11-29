@@ -10,6 +10,37 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Responsive framed image. `ratio` is a Tailwind aspect class. */
+function Pic({
+  src,
+  alt,
+  ratio,
+  priority,
+  unoptimized,
+}: {
+  src: string;
+  alt: string;
+  ratio: string;
+  priority?: boolean;
+  unoptimized?: boolean;
+}) {
+  return (
+    <div
+      className={`relative w-full overflow-hidden rounded-xl bg-white ${ratio}`}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        priority={priority}
+        unoptimized={unoptimized}
+        sizes="(min-width: 768px) 768px, 100vw"
+        className="object-cover"
+      />
+    </div>
+  );
+}
+
 export default async function SocketWrenchPage({
   searchParams,
 }: {
@@ -18,6 +49,7 @@ export default async function SocketWrenchPage({
   const market = resolveMarket((await searchParams).country);
   const { copy } = market;
   const price = formatMoney(market.packs[0].price, market);
+  const [problemMain, ...problemRest] = copy.problemImages;
 
   return (
     <main
@@ -25,25 +57,23 @@ export default async function SocketWrenchPage({
       lang={copy.htmlLang}
       className="mx-auto w-full max-w-md px-4 pb-24 pt-4 md:max-w-3xl md:pt-8"
     >
-      {/* 1. Image first, then the hook (Mobile First) */}
+      {/* 1. Hook, then the main product image (Mobile First) */}
       <section aria-labelledby="sw-title">
-        <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-white md:max-w-md">
-          <Image
-            src="/products/socket-wrench-main.png"
-            alt={copy.imageAlt}
-            fill
-            priority
-            sizes="(min-width: 768px) 448px, 100vw"
-            className="object-contain p-4"
-          />
-        </div>
         <h1
           id="sw-title"
-          className="mt-4 text-2xl font-bold leading-tight text-[var(--fg)] md:text-4xl"
+          className="text-2xl font-bold leading-tight text-[var(--fg)] md:text-4xl"
         >
           {copy.hook}
         </h1>
-        <p className="mt-2 text-base text-[var(--muted)]">{copy.tagline}</p>
+        <div className="mt-4">
+          <Pic
+            src="/products/socket-wrench-hero.webp"
+            alt={copy.imageAlt}
+            ratio="aspect-[5/3]"
+            priority
+          />
+        </div>
+        <p className="mt-3 text-base text-[var(--muted)]">{copy.tagline}</p>
         <p className="mt-3 text-3xl font-bold text-[var(--accent-dark)]">
           {price}
         </p>
@@ -55,44 +85,77 @@ export default async function SocketWrenchPage({
         </a>
       </section>
 
-      {/* 2. Core benefits */}
-      <section className="mt-10" aria-labelledby="sw-benefits">
-        <h2 id="sw-benefits" className="text-xl font-bold text-[var(--fg)]">
-          {copy.benefitsTitle}
+      {/* 2. The problem */}
+      <section className="mt-10" aria-labelledby="sw-problem">
+        <h2 id="sw-problem" className="text-xl font-bold text-[var(--fg)]">
+          {copy.problemTitle}
         </h2>
-        <ul className="mt-4 space-y-3">
+        <p className="mt-1 text-base text-[var(--muted)]">{copy.problemText}</p>
+        <div className="mt-3 space-y-2">
+          <Pic {...problemMain} ratio="aspect-[4/3]" />
+          <div className="grid grid-cols-2 gap-2">
+            {problemRest.map((img) => (
+              <Pic key={img.src} {...img} ratio="aspect-[4/3]" />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. The solution: image, benefits, the single animation, uses */}
+      <section className="mt-10" aria-labelledby="sw-solution">
+        <h2 id="sw-solution" className="text-xl font-bold text-[var(--fg)]">
+          {copy.solutionTitle}
+        </h2>
+        <div className="mx-auto mt-3 md:max-w-sm">
+          <Pic {...copy.solutionImage} ratio="aspect-square" />
+        </div>
+        <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
+          {copy.benefitsTitle}
+        </h3>
+        <ul className="mt-3 space-y-3">
           {copy.benefits.map((b) => (
             <li key={b.title} className="rounded-xl bg-white p-4">
-              <h3 className="text-base font-bold text-[var(--fg)]">
+              <h4 className="text-base font-bold text-[var(--fg)]">
                 <span aria-hidden className="mr-2 text-[var(--accent)]">
                   ✓
                 </span>
                 {b.title}
-              </h3>
+              </h4>
               <p className="mt-1 text-base text-[var(--muted)]">{b.text}</p>
             </li>
           ))}
         </ul>
-        <div className="mt-4 space-y-3">
-          {copy.demoImages.map((img) => (
-            <div
-              key={img.src}
-              className="relative mx-auto aspect-square w-full overflow-hidden rounded-xl bg-white md:max-w-sm"
-            >
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                unoptimized
-                sizes="(min-width: 768px) 768px, 100vw"
-                className="object-cover"
-              />
-            </div>
+
+        <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
+          {copy.demoTitle}
+        </h3>
+        <div className="mx-auto mt-3 md:max-w-sm">
+          {/* The only animated file on the page: not optimized, to keep motion. */}
+          <Pic {...copy.demo} ratio="aspect-square" unoptimized />
+        </div>
+        <div className="mt-3">
+          <Pic {...copy.uses} ratio="aspect-[5/3]" />
+        </div>
+      </section>
+
+      {/* 4. Toolbox vs one compact tool */}
+      <section className="mt-10" aria-labelledby="sw-compare">
+        <h2 id="sw-compare" className="text-xl font-bold text-[var(--fg)]">
+          {copy.compareTitle}
+        </h2>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {[copy.compareBefore, copy.compareAfter].map((c) => (
+            <figure key={c.src}>
+              <Pic src={c.src} alt={c.alt} ratio="aspect-[4/3]" />
+              <figcaption className="mt-1 text-center text-sm font-semibold text-[var(--muted)]">
+                {c.label}
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>
 
-      {/* 3. Packs + order form (key resets the form when the market changes) */}
+      {/* 5. Packs + order form (key resets the form when the market changes) */}
       <section
         id="order"
         className="mt-10 rounded-2xl bg-[var(--sand)] p-5 text-center"
