@@ -20,7 +20,7 @@ export default async function SocketWrenchPage({
   return (
     <Landing
       urlCountry={first(sp.country)?.toUpperCase()}
-      urlLang={lang === "en" || lang === "fr" ? lang : undefined}
+      urlLang={lang === "en" || lang === "fr" || lang === "sw" ? lang : undefined}
     />
   );
 }

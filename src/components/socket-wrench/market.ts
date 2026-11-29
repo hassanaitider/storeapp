@@ -16,7 +16,7 @@ import type { CountryCode, CurrencyCode } from "@/lib/types";
  * edit PRICE_OVERRIDES to pin an exact price for a country.
  */
 export type MarketKey = CountryCode;
-export type Lang = "fr" | "en";
+export type Lang = "fr" | "en" | "sw";
 
 /** Product id used only when DRY_RUN is off (must exist in the catalog). */
 export const SOCKET_WRENCH_ID = "multi-function-universal-socket-wrench-tool";
@@ -88,15 +88,14 @@ const IMG = {
 
 const FR: Copy = {
   htmlLang: "fr",
-  imageAlt: "Clé à douille universelle multifonction pour perceuse",
-  hook: "Vis rouillée ? Écrou arrondi ? Débloquez-les en quelques secondes.",
+  imageAlt: "Clé universelle multifonction pour perceuse",
+  hook: "Vis rouillée ou arrondie ? Dévissez-la en quelques secondes.",
   tagline:
-    "La clé universelle qui se monte sur votre perceuse. Plus besoin de toute une caisse à outils. Paiement à la livraison.",
+    "Une clé universelle pour votre perceuse. Gagnez du temps, sans effort. Paiement à la livraison.",
   cta: "Commander maintenant",
-  benefitsTitle: "Pourquoi vous allez l'adopter",
-  problemTitle: "Vous connaissez ça ?",
-  problemText:
-    "La clé classique glisse, la tête du boulon s'arrondit, et vous perdez des heures pour une simple vis.",
+  benefitsTitle: "Pourquoi l'adopter",
+  problemTitle: "Ça vous dit quelque chose ?",
+  problemText: "La clé glisse, le boulon s'arrondit, et le temps file.",
   problemImages: [
     {
       src: IMG.problem1,
@@ -108,48 +107,42 @@ const FR: Copy = {
       alt: "Une pièce métallique abîmée par une clé qui a dérapé",
     },
   ],
-  solutionTitle: "La solution : une seule clé, qui agrippe tout",
+  solutionTitle: "La solution : une clé, tous les boulons",
   solutionImage: {
     src: IMG.solution1,
     alt: "La clé universelle qui serre fermement un écrou",
   },
-  demoTitle: "Voyez-la à l'œuvre",
+  demoTitle: "Voyez-la en action",
   demo: {
     src: IMG.demo,
-    alt: "La clé à douille universelle en action, vue de près",
+    alt: "La clé universelle en action, vue de près",
   },
   uses: {
     src: IMG.solution2,
     alt: "La clé montée sur une perceuse et sur un cliquet, pour la voiture et le vélo",
   },
-  compareTitle: "Une caisse à outils entière… ou une seule pièce",
+  compareTitle: "Une pièce au lieu d'une caisse à outils",
   compareBefore: {
     src: IMG.before,
     alt: "Une caisse à outils encombrée de douilles de toutes tailles",
-    label: "Avant : une caisse pleine de douilles",
+    label: "Avant : caisse pleine",
   },
   compareAfter: {
     src: IMG.after,
     alt: "La clé universelle compacte, une seule pièce pour toutes les tailles",
-    label: "Après : une seule clé compacte",
+    label: "Après : une seule clé",
   },
   benefits: [
     {
-      title: "Vis et écrous abîmés ? Ça passe.",
-      text: "Elle agrippe les boulons rouillés, usés ou arrondis là où une clé classique glisse.",
+      title: "Vis rouillées ou abîmées",
+      text: "Elle agrippe là où les autres glissent.",
     },
+    { title: "Se monte sur la perceuse", text: "Dévissez sans effort." },
     {
-      title: "Se monte sur votre perceuse",
-      text: "Vissez et dévissez en un instant, sans forcer et sans vous abîmer les mains.",
+      title: "Une clé, toutes les tailles",
+      text: "Plus besoin de caisse à outils.",
     },
-    {
-      title: "Une seule clé, plusieurs tailles",
-      text: "Fini la caisse à outils complète : un seul outil compact pour de nombreux travaux.",
-    },
-    {
-      title: "Robuste et compacte",
-      text: "Pensée pour la maison, l'atelier et la voiture. Elle se range n'importe où.",
-    },
+    { title: "Robuste et compacte", text: "Elle se range partout." },
   ],
   orderTitle: "Livraison rapide · Paiement à la livraison",
   choosePack: "Choisissez votre pack",
@@ -170,15 +163,14 @@ const FR: Copy = {
 
 const EN: Copy = {
   htmlLang: "en",
-  imageAlt: "Multi-function universal socket wrench for drills",
-  hook: "Rusty screw? Rounded-off nut? Loosen them in seconds.",
+  imageAlt: "Multi-function universal wrench for drills",
+  hook: "Rusty or rounded bolt? Loosen it in seconds.",
   tagline:
-    "The universal wrench that fits on your drill. No more carrying a whole toolbox. Pay on delivery.",
+    "One universal wrench for your drill. Save time and effort. Pay on delivery.",
   cta: "Order now",
   benefitsTitle: "Why you'll love it",
   problemTitle: "Sound familiar?",
-  problemText:
-    "The wrench slips, the bolt head rounds off, and one simple screw eats up hours of your day.",
+  problemText: "The wrench slips, the bolt rounds off, and time flies.",
   problemImages: [
     {
       src: IMG.problem1,
@@ -190,7 +182,7 @@ const EN: Copy = {
       alt: "A metal part damaged by a wrench that slipped",
     },
   ],
-  solutionTitle: "The fix: one wrench that grips anything",
+  solutionTitle: "The fix: one wrench, every bolt",
   solutionImage: {
     src: IMG.solution1,
     alt: "The universal wrench gripping a nut firmly",
@@ -198,40 +190,28 @@ const EN: Copy = {
   demoTitle: "See it in action",
   demo: {
     src: IMG.demo,
-    alt: "The universal socket wrench in action, close up",
+    alt: "The universal wrench in action, close up",
   },
   uses: {
     src: IMG.solution2,
     alt: "The wrench fitted on a drill and on a ratchet, for the car and the bike",
   },
-  compareTitle: "A whole toolbox… or one single piece",
+  compareTitle: "One piece instead of a toolbox",
   compareBefore: {
     src: IMG.before,
     alt: "A cluttered toolbox full of sockets of every size",
-    label: "Before: a box full of sockets",
+    label: "Before: a full box",
   },
   compareAfter: {
     src: IMG.after,
     alt: "The compact universal wrench, one piece for every size",
-    label: "After: one compact wrench",
+    label: "After: one wrench",
   },
   benefits: [
-    {
-      title: "Damaged screws and nuts? No problem.",
-      text: "It grips rusty, worn or rounded-off bolts where a regular wrench just slips.",
-    },
-    {
-      title: "Fits on your drill",
-      text: "Tighten and loosen in an instant, with no strain and no scraped knuckles.",
-    },
-    {
-      title: "One wrench, many sizes",
-      text: "No more full toolbox: a single compact tool for a wide range of jobs.",
-    },
-    {
-      title: "Tough and compact",
-      text: "Built for the home, the workshop and the car. It stores anywhere.",
-    },
+    { title: "Rusty or damaged bolts", text: "Grips where others slip." },
+    { title: "Fits on your drill", text: "Loosen with no effort." },
+    { title: "One wrench, all sizes", text: "No toolbox needed." },
+    { title: "Tough and compact", text: "Stores anywhere." },
   ],
   orderTitle: "Fast delivery · Pay on delivery",
   choosePack: "Choose your pack",
@@ -250,7 +230,82 @@ const EN: Copy = {
   testMode: "(Test mode: no order was sent)",
 };
 
-const COPY: Record<Lang, Copy> = { fr: FR, en: EN };
+const SW: Copy = {
+  htmlLang: "sw",
+  imageAlt: "Spana ya kila ukubwa kwa ajili ya drili",
+  hook: "Boliti yenye kutu au iliyoharibika? Ilegeze kwa sekunde chache.",
+  tagline:
+    "Spana moja ya kila ukubwa kwa drili yako. Okoa muda na nguvu. Lipa ukipokea.",
+  cta: "Agiza sasa",
+  benefitsTitle: "Kwa nini utaipenda",
+  problemTitle: "Unaijua hali hii?",
+  problemText: "Spana inateleza, boliti inaharibika, na muda unapotea.",
+  problemImages: [
+    {
+      src: IMG.problem1,
+      alt: "Fundi aliyekasirika akihangaika kulegeza boliti ndani ya injini",
+    },
+    { src: IMG.problem2, alt: "Spana ya kawaida ikiteleza kwenye boliti yenye kutu" },
+    {
+      src: IMG.problem3,
+      alt: "Kipande cha chuma kilichoharibiwa na spana iliyoteleza",
+    },
+  ],
+  solutionTitle: "Suluhisho: spana moja, boliti zote",
+  solutionImage: {
+    src: IMG.solution1,
+    alt: "Spana ya kila ukubwa ikishika nati kwa nguvu",
+  },
+  demoTitle: "Iangalie ikifanya kazi",
+  demo: {
+    src: IMG.demo,
+    alt: "Spana ya kila ukubwa ikifanya kazi, kwa karibu",
+  },
+  uses: {
+    src: IMG.solution2,
+    alt: "Spana ikiwa kwenye drili na kwenye ratchet, kwa gari na baiskeli",
+  },
+  compareTitle: "Kipande kimoja badala ya kisanduku cha zana",
+  compareBefore: {
+    src: IMG.before,
+    alt: "Kisanduku cha zana kilichojaa soketi za kila ukubwa",
+    label: "Kabla: kisanduku kizima",
+  },
+  compareAfter: {
+    src: IMG.after,
+    alt: "Spana ndogo ya kila ukubwa, kipande kimoja kwa saizi zote",
+    label: "Baada: spana moja",
+  },
+  benefits: [
+    {
+      title: "Boliti zenye kutu au zilizoharibika",
+      text: "Inashika pale zingine zinapoteleza.",
+    },
+    { title: "Inawekwa kwenye drili", text: "Legeza bila juhudi." },
+    {
+      title: "Spana moja, ukubwa wote",
+      text: "Huhitaji kisanduku cha zana.",
+    },
+    { title: "Imara na ndogo", text: "Inahifadhika popote." },
+  ],
+  orderTitle: "Uwasilishaji wa haraka · Lipa ukipokea",
+  choosePack: "Chagua kifurushi chako",
+  piece: (n) => (n > 1 ? `Vipande ${n}` : "Kipande 1"),
+  save: (a) => `Okoa ${a}`,
+  name: "Jina kamili",
+  phone: "Namba ya simu",
+  city: "Mji / Jiji",
+  fillAll: "Tafadhali jaza sehemu zote.",
+  badPhone: "Namba ya simu si sahihi.",
+  error: "Hitilafu imetokea. Tafadhali jaribu tena.",
+  sending: "Inatuma…",
+  submit: (p) => `Agiza · ${p}`,
+  thanks: (n, pack, p) =>
+    `Asante ${n}! Oda yako ya ${pack} (${p}) imepokelewa. Tutakupigia kuthibitisha.`,
+  testMode: "(Hali ya majaribio: hakuna oda iliyotumwa)",
+};
+
+const COPY: Record<Lang, Copy> = { fr: FR, en: EN, sw: SW };
 
 export function getCopy(lang: Lang): Copy {
   return COPY[lang];
