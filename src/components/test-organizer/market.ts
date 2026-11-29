@@ -5,8 +5,8 @@ import type { CountryCode, CurrencyCode } from "@/lib/types";
  * Markets supported by the standalone test-organizer landing page.
  * Add a market (e.g. TZ / TZS) by adding an entry here with its own prices.
  */
-export type MarketKey = "SN" | "KE" | "TZ";
-export type PageLocale = "fr" | "en";
+export type MarketKey = "SN" | "KE" | "TZ" | "KE_SW" | "TZ_SW";
+export type PageLocale = "fr" | "en" | "sw";
 
 export interface Pack {
   quantity: number;
@@ -147,6 +147,60 @@ const EN: Copy = {
   marketLabel: "Test market",
 };
 
+const SW: Copy = {
+  htmlLang: "sw",
+  imageAlt: "Kipanga nguo kinachokunjika chenye pande wazi",
+  title: "Kipanga Nguo Kinachokunjika chenye Pande Wazi",
+  tagline:
+    "Ona kila kitu kwa mtazamo mmoja, weka vyote pamoja, na ukunje ukimaliza. Lipa ukipokea.",
+  cta: "Agiza sasa",
+  before: "Kabla",
+  after: "Baada",
+  beforeAfterLabel: "Kabla na baada",
+  demoTitle: "Ione ikifanya kazi",
+  demoAlt:
+    "Onyesho la kipanga nguo: kabla, sifa, kukunja, kupanga juu ya kingine na matokeo",
+  features: [
+    {
+      image: "/products/storage-organizer-features-optimized.webp",
+      title: "Kila kitu karibu nawe",
+      text: "Pande wazi na vyumba vikubwa vinakusaidia kupata unachohitaji ndani ya sekunde.",
+    },
+    {
+      image: "/products/storage-organizer-foldable-optimized.webp",
+      title: "Unakunjika ukimaliza",
+      text: "Huuhitaji leo? Ukunje na uuweke pembeni, hauchukui nafasi kabisa.",
+    },
+    {
+      image: "/products/storage-organizer-stack-optimized.webp",
+      title: "Panga juu ya mwingine, pata nafasi",
+      text: "Weka vipande kadhaa juu ya kingine ili kupata nafasi ya sakafu na bado ufikie kila kitu kwa urahisi.",
+    },
+  ],
+  orderTitle: "Uwasilishaji wa haraka · Lipa ukipokea",
+  choosePack: "Chagua kifurushi chako",
+  piece: (n) => (n > 1 ? `Vipande ${n}` : "Kipande 1"),
+  save: (a) => `Okoa ${a}`,
+  name: "Jina kamili",
+  phone: "Namba ya simu",
+  city: "Mji / Jiji",
+  fillAll: "Tafadhali jaza sehemu zote.",
+  badPhone: "Namba ya simu si sahihi.",
+  error: "Hitilafu imetokea. Tafadhali jaribu tena.",
+  sending: "Inatuma…",
+  submit: (p) => `Agiza · ${p}`,
+  thanks: (n, pack, p) =>
+    `Asante ${n}! Oda yako ya ${pack} (${p}) imepokelewa. Tutakupigia kuthibitisha.`,
+  testMode: "(Hali ya majaribio: hakuna oda iliyotumwa)",
+  marketLabel: "Soko la majaribio",
+};
+
+/**
+ * Swahili-speaking regional group. Same language for every member; the
+ * country decides currency, prices and phone validation.
+ */
+export const SWAHILI_GROUP: MarketKey[] = ["KE_SW", "TZ_SW"];
+
 export const MARKETS: Record<MarketKey, Market> = {
   SN: {
     key: "SN",
@@ -187,22 +241,49 @@ export const MARKETS: Record<MarketKey, Market> = {
     ],
     copy: EN,
   },
+  KE_SW: {
+    key: "KE_SW",
+    country: "KE",
+    currency: "KES",
+    locale: "sw",
+    switchLabel: "Kenya · SW",
+    packs: [
+      { quantity: 1, price: 2900 },
+      { quantity: 2, price: 5200 },
+      { quantity: 3, price: 7200 },
+    ],
+    copy: SW,
+  },
+  TZ_SW: {
+    key: "TZ_SW",
+    country: "TZ",
+    currency: "TZS",
+    locale: "sw",
+    switchLabel: "Tanzania · SW",
+    packs: [
+      { quantity: 1, price: 82500 },
+      { quantity: 2, price: 148500 },
+      { quantity: 3, price: 198000 },
+    ],
+    copy: SW,
+  },
 };
 
 export const DEFAULT_MARKET: MarketKey = "SN";
 
 export function resolveMarket(value: string | string[] | undefined): Market {
-  const v = (Array.isArray(value) ? value[0] : value)?.toUpperCase();
-  return v === "KE" || v === "SN" || v === "TZ"
-    ? MARKETS[v]
-    : MARKETS[DEFAULT_MARKET];
+  // Accepts "KE", "ke-sw", "TZ_SW", ...
+  const v = (Array.isArray(value) ? value[0] : value)
+    ?.toUpperCase()
+    .replace("-", "_");
+  return v && v in MARKETS ? MARKETS[v as MarketKey] : MARKETS[DEFAULT_MARKET];
 }
 
 /** "22 000 XOF" (fr) / "2,900 KES" (en): amount + ISO code, no decimals. */
 export function formatMoney(amount: number, market: Market): string {
   const n = new Intl.NumberFormat(market.locale === "fr" ? "fr-FR" : "en-US", {
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(amount); // sw uses the same grouping as en
   return `${n} ${market.currency}`;
 }
 
