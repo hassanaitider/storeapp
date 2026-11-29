@@ -63,16 +63,8 @@ const FR: Copy = {
   benefitsTitle: "Pourquoi vous allez l'adopter",
   demoImages: [
     {
-      src: "/products/socket-wrench-demo-1.webp",
-      alt: "La clé à douille universelle en métal, vue de près",
-    },
-    {
       src: "/products/socket-wrench-demo-2.webp",
       alt: "La clé en action sur un écrou sous un véhicule",
-    },
-    {
-      src: "/products/socket-wrench-demo-3.webp",
-      alt: "La clé serrée à la main avec un gant de travail",
     },
   ],
   benefits: [
