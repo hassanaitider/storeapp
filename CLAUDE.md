@@ -11,3 +11,12 @@
 ## Design approval rule
 - **No design may be adopted before it is previewed with Playwright MCP.**
 - Check every UI change in the browser (mobile viewport first, then desktop) and review the screenshots before treating the work as done.
+
+
+## قائمة فحص إطلاق صفحة منتج جديد (New Product Launch Checklist)
+1. **عزل الملفات:** الصفحة في مجلد مستقل (`src/app/<name>/` و`src/components/<name>/`) دون لمس صفحات المتجر الأخرى.
+2. **الباقات:** باقات 1 / 2 / 3 قطع فقط، بدون مقاسات أو ألوان.
+3. **النموذج:** إزالة حقلي Email و Note (الاسم والهاتف والمدينة فقط).
+4. **DRY_RUN:** اجعل `DRY_RUN = true` قبل أي اختبار، ولا تضعه `false` إلا بعد موافقة صريحة.
+5. **فحص 390px:** معاينة الصفحة بـ Playwright على عرض 390px أولاً ثم سطح المكتب (الصورة والعنوان في الأعلى).
+6. **الإعلانات:** توليد 3 زوايا إعلانية من كود الصفحة: الألم، الحل والسرعة، العرض والباقات (السعر في الإعلان الثالث فقط).
