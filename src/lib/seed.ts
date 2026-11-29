@@ -6,6 +6,7 @@ import { SCREWDRIVER_PRODUCTS } from "./seed-screwdriver";
 import { BABY_CHAIR_PRODUCTS } from "./seed-baby-chair";
 import { BRUSH_CLEANER_PRODUCTS } from "./seed-brush-cleaner";
 import { MAKEUP_ORGANIZER_PRODUCTS } from "./seed-makeup-organizer";
+import { TEST_ORGANIZER_PRODUCTS } from "./seed-test-organizer";
 import { HAND_NECK_MASSAGER_PRODUCTS } from "./seed-hand-neck-massager";
 import { SPICE_RACK_PRODUCTS } from "./seed-spice-rack";
 import { INSULIN_COOLER_PRODUCTS } from "./seed-insulin-cooler";
@@ -3457,6 +3458,7 @@ ${COD_EN}
   ...WATCH_GIFT_SET_PRODUCTS,
   ...SLING_BAG_PRODUCTS,
   ...UNIVERSAL_MARKET_PRODUCTS,
+  ...TEST_ORGANIZER_PRODUCTS,
 ];
 
 export const SEED_PRODUCTS: Product[] = BASE_PRODUCTS.map(withSpanishCopy).filter(
