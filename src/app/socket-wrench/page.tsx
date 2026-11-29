@@ -67,9 +67,9 @@ export default async function SocketWrenchPage({
         </h1>
         <div className="mt-4">
           <Pic
-            src="/products/socket-wrench-hero.webp"
+            src="/products/socket-wrench-main.webp"
             alt={copy.imageAlt}
-            ratio="aspect-[5/3]"
+            ratio="aspect-square"
             priority
           />
         </div>
