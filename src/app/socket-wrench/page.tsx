@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { OrderForm } from "@/components/socket-wrench/OrderForm";
-import { StickyCta } from "@/components/socket-wrench/StickyCta";
-import { formatMoney, resolveMarket } from "@/components/socket-wrench/market";
+import { Landing } from "@/components/socket-wrench/Landing";
 
 export const metadata: Metadata = {
   title: "Socket Wrench",
@@ -10,164 +7,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Responsive framed image. `ratio` is a Tailwind aspect class. */
-function Pic({
-  src,
-  alt,
-  ratio,
-  priority,
-  unoptimized,
-}: {
-  src: string;
-  alt: string;
-  ratio: string;
-  priority?: boolean;
-  unoptimized?: boolean;
-}) {
-  return (
-    <div
-      className={`relative w-full overflow-hidden rounded-xl bg-white ${ratio}`}
-    >
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        priority={priority}
-        unoptimized={unoptimized}
-        sizes="(min-width: 768px) 768px, 100vw"
-        className="object-cover"
-      />
-    </div>
-  );
-}
+type Param = string | string[] | undefined;
+const first = (v: Param) => (Array.isArray(v) ? v[0] : v);
 
 export default async function SocketWrenchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ country?: string | string[] }>;
+  searchParams: Promise<{ country?: Param; lang?: Param }>;
 }) {
-  const market = resolveMarket((await searchParams).country);
-  const { copy } = market;
-  const price = formatMoney(market.packs[0].price, market);
-  const [problemMain, ...problemRest] = copy.problemImages;
-
+  const sp = await searchParams;
+  const lang = first(sp.lang)?.toLowerCase();
   return (
-    <main
-      dir="ltr"
-      lang={copy.htmlLang}
-      className="mx-auto w-full max-w-md px-4 pb-24 pt-4 md:max-w-3xl md:pt-8"
-    >
-      {/* 1. Hook, then the main product image (Mobile First) */}
-      <section aria-labelledby="sw-title">
-        <h1
-          id="sw-title"
-          className="text-2xl font-bold leading-tight text-[var(--fg)] md:text-4xl"
-        >
-          {copy.hook}
-        </h1>
-        <div className="mt-4">
-          <Pic
-            src="/products/socket-wrench-main.webp"
-            alt={copy.imageAlt}
-            ratio="aspect-square"
-            priority
-          />
-        </div>
-        <p className="mt-3 text-base text-[var(--muted)]">{copy.tagline}</p>
-        <p className="mt-3 text-3xl font-bold text-[var(--accent-dark)]">
-          {price}
-        </p>
-        <a
-          href="#order"
-          className="mt-4 flex w-full items-center justify-center rounded-xl bg-[var(--accent)] px-6 py-4 text-base font-bold text-white md:inline-flex md:w-auto"
-        >
-          {copy.cta}
-        </a>
-      </section>
-
-      {/* 2. The problem */}
-      <section className="mt-10" aria-labelledby="sw-problem">
-        <h2 id="sw-problem" className="text-xl font-bold text-[var(--fg)]">
-          {copy.problemTitle}
-        </h2>
-        <p className="mt-1 text-base text-[var(--muted)]">{copy.problemText}</p>
-        <div className="mt-3 space-y-2">
-          <Pic {...problemMain} ratio="aspect-[4/3]" />
-          <div className="grid grid-cols-2 gap-2">
-            {problemRest.map((img) => (
-              <Pic key={img.src} {...img} ratio="aspect-[4/3]" />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. The solution: image, benefits, the single animation, uses */}
-      <section className="mt-10" aria-labelledby="sw-solution">
-        <h2 id="sw-solution" className="text-xl font-bold text-[var(--fg)]">
-          {copy.solutionTitle}
-        </h2>
-        <div className="mx-auto mt-3 md:max-w-sm">
-          <Pic {...copy.solutionImage} ratio="aspect-square" />
-        </div>
-        <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
-          {copy.benefitsTitle}
-        </h3>
-        <ul className="mt-3 space-y-3">
-          {copy.benefits.map((b) => (
-            <li key={b.title} className="rounded-xl bg-white p-4">
-              <h4 className="text-base font-bold text-[var(--fg)]">
-                <span aria-hidden className="mr-2 text-[var(--accent)]">
-                  ✓
-                </span>
-                {b.title}
-              </h4>
-              <p className="mt-1 text-base text-[var(--muted)]">{b.text}</p>
-            </li>
-          ))}
-        </ul>
-
-        <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
-          {copy.demoTitle}
-        </h3>
-        <div className="mx-auto mt-3 md:max-w-sm">
-          {/* The only animated file on the page: not optimized, to keep motion. */}
-          <Pic {...copy.demo} ratio="aspect-[4/5]" unoptimized />
-        </div>
-        <div className="mt-3">
-          <Pic {...copy.uses} ratio="aspect-[5/3]" />
-        </div>
-      </section>
-
-      {/* 4. Toolbox vs one compact tool */}
-      <section className="mt-10" aria-labelledby="sw-compare">
-        <h2 id="sw-compare" className="text-xl font-bold text-[var(--fg)]">
-          {copy.compareTitle}
-        </h2>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {[copy.compareBefore, copy.compareAfter].map((c) => (
-            <figure key={c.src}>
-              <Pic src={c.src} alt={c.alt} ratio="aspect-[4/3]" />
-              <figcaption className="mt-1 text-center text-sm font-semibold text-[var(--muted)]">
-                {c.label}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Packs + order form (key resets the form when the market changes) */}
-      <section
-        id="order"
-        className="mt-10 rounded-2xl bg-[var(--sand)] p-5 text-center"
-      >
-        <h2 className="text-xl font-bold text-[var(--fg)]">{copy.orderTitle}</h2>
-        <div className="mt-4">
-          <OrderForm key={market.key} marketKey={market.key} />
-        </div>
-      </section>
-
-      {/* Sticky CTA, mobile only */}
-      <StickyCta label={copy.cta} targetId="order" />
-    </main>
+    <Landing
+      urlCountry={first(sp.country)?.toUpperCase()}
+      urlLang={lang === "en" || lang === "fr" ? lang : undefined}
+    />
   );
 }

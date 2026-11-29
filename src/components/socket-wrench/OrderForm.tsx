@@ -9,6 +9,8 @@ import {
   formatMoney,
   packSavings,
   priceUSD,
+  getCopy,
+  type Lang,
   type MarketKey,
 } from "./market";
 
@@ -29,9 +31,16 @@ function isValidCheckoutPhone(phone: string, country: CountryCode): boolean {
  */
 const DRY_RUN = true;
 
-export function OrderForm({ marketKey }: { marketKey: MarketKey }) {
+export function OrderForm({
+  marketKey,
+  lang,
+}: {
+  marketKey: MarketKey;
+  lang: Lang;
+}) {
   const market = MARKETS[marketKey];
-  const { copy, packs, country } = market;
+  const copy = getCopy(lang);
+  const { packs, country } = market;
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
@@ -86,7 +95,7 @@ export function OrderForm({ marketKey }: { marketKey: MarketKey }) {
   if (done) {
     return (
       <p className="rounded-xl bg-white p-4 text-center font-semibold text-[var(--accent-dark)]">
-        {copy.thanks(name, packLabel, formatMoney(pack.price, market))}
+        {copy.thanks(name, packLabel, formatMoney(pack.price, market, lang))}
         {DRY_RUN && (
           <span className="mt-1 block text-xs font-normal text-[var(--muted)]">
             {copy.testMode}
@@ -129,13 +138,13 @@ export function OrderForm({ marketKey }: { marketKey: MarketKey }) {
                   </span>
                   {savings > 0 && (
                     <span className="block text-xs font-semibold text-[var(--accent-dark)]">
-                      {copy.save(formatMoney(savings, market))}
+                      {copy.save(formatMoney(savings, market, lang))}
                     </span>
                   )}
                 </span>
               </span>
               <span className="text-base font-bold text-[var(--fg)]">
-                {formatMoney(p.price, market)}
+                {formatMoney(p.price, market, lang)}
               </span>
             </label>
           );
@@ -174,7 +183,7 @@ export function OrderForm({ marketKey }: { marketKey: MarketKey }) {
         disabled={busy}
         className="flex w-full items-center justify-center rounded-xl bg-[var(--accent)] py-4 text-base font-bold text-white disabled:opacity-60"
       >
-        {busy ? copy.sending : copy.submit(formatMoney(pack.price, market))}
+        {busy ? copy.sending : copy.submit(formatMoney(pack.price, market, lang))}
       </button>
     </form>
   );
