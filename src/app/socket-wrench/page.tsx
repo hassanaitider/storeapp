@@ -131,7 +131,7 @@ export default async function SocketWrenchPage({
         </h3>
         <div className="mx-auto mt-3 md:max-w-sm">
           {/* The only animated file on the page: not optimized, to keep motion. */}
-          <Pic {...copy.demo} ratio="aspect-square" unoptimized />
+          <Pic {...copy.demo} ratio="aspect-[4/5]" unoptimized />
         </div>
         <div className="mt-3">
           <Pic {...copy.uses} ratio="aspect-[5/3]" />

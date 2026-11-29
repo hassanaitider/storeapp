@@ -102,8 +102,8 @@ const FR: Copy = {
   },
   demoTitle: "Voyez-la à l'œuvre",
   demo: {
-    src: "/products/socket-wrench-demo-2.webp",
-    alt: "La clé en action sur un écrou sous un véhicule",
+    src: "/products/socket-wrench-demo.webp",
+    alt: "La clé à douille universelle en action, vue de près",
   },
   uses: {
     src: "/products/socket-wrench-solution-2.webp",
