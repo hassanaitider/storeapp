@@ -37,6 +37,8 @@ export const DEFAULT_CURRENCY_RATES: Record<CurrencyCode, number> = {
   GNF: 8600,
   CDF: 2800,
   EUR: 0.92,
+  GHS: 12,
+  SSP: 4500,
 };
 
 /** Approximate retail FX rates relative to USD (display) */
@@ -340,6 +342,22 @@ export const CURRENCIES: CurrencyInfo[] = [
     rate: DEFAULT_CURRENCY_RATES.CDF,
     region: "africa",
   },
+  {
+    code: "GHS",
+    nameAr: "سيدي غاني",
+    nameEn: "Ghanaian Cedi",
+    symbol: "GH₵",
+    rate: DEFAULT_CURRENCY_RATES.GHS,
+    region: "africa",
+  },
+  {
+    code: "SSP",
+    nameAr: "جنيه جنوب سوداني",
+    nameEn: "South Sudanese Pound",
+    symbol: "SSP",
+    rate: DEFAULT_CURRENCY_RATES.SSP,
+    region: "africa",
+  },
 ];
 
 /** Runtime overrides from admin / localStorage */
@@ -413,6 +431,7 @@ export function formatLocalAmount(
         "XOF",
         "GNF",
         "CDF",
+        "SSP",
       ].includes(code)
       ? 0
       : 2;

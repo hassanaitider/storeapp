@@ -24,6 +24,7 @@ import {
   UNIVERSAL_MARKET_PRODUCTS,
 } from "./seed-universal-products";
 import { SNAP_PROSTATE_SLUG } from "./product-slugs";
+import { STORAGE_ORGANIZER_PRODUCTS } from "./seed-storage-organizer";
 
 /** Consistent per-market category art: country flag only (no product lifestyle) */
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -61,6 +62,8 @@ const CATEGORY_IMAGES: Record<string, string> = {
   GA: "/categories/flag-ga.svg",
   BJ: "/categories/flag-bj.svg",
   FR: "/categories/flag-fr.svg",
+  GH: "/categories/flag-gh.svg",
+  SS: "/categories/flag-ss.svg",
 };
 
 /** One category per open market, generated from STORE_MARKETS */
@@ -3463,6 +3466,7 @@ ${COD_EN}
   ...WATCH_GIFT_SET_PRODUCTS,
   ...SLING_BAG_PRODUCTS,
   ...UNIVERSAL_MARKET_PRODUCTS,
+  ...STORAGE_ORGANIZER_PRODUCTS,
   ...TEST_ORGANIZER_PRODUCTS,
 ];
 

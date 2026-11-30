@@ -266,6 +266,8 @@ const SCHEMAS: Record<CountryCode, CheckoutSchema> = {
   GA: { ...MENA, phoneMin: 7, phoneMax: 8 },
   BJ: { ...MENA, phoneMin: 8, phoneMax: 10 },
   FR: { ...MENA, phoneMin: 9, phoneMax: 10 },
+  GH: { ...MENA, phoneMin: 9, phoneMax: 9 },
+  SS: { ...MENA, phoneMin: 9, phoneMax: 9 },
 };
 
 export function getCheckoutSchema(country: CountryCode): CheckoutSchema {
