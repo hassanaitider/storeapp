@@ -9,10 +9,41 @@ const XOF_PER_USD = 600;
 export const TEST_ORGANIZER_ID = "prod-test-organizer-sn";
 
 /** Senegal keeps the original slug; each other market gets a `-xx` suffix. */
-const MARKETS: CountryCode[] = ["SN", "BF", "TG", "GA", "BJ"];
+const MARKETS: CountryCode[] = [
+  "SN",
+  "BF",
+  "TG",
+  "GA",
+  "BJ",
+  "CI",
+  "ML",
+  "CM",
+  "CG",
+  "GN",
+  "CD",
+  "FR",
+];
+
+/**
+ * Markets that use the 22,000 CFA-franc price (XOF, or XAF for Central Africa).
+ * GN, CD and FR have no CFA price: they show the store's own conversion of the
+ * USD price into their currency until a local price is set.
+ */
+const CFA_PRICE_MARKETS: CountryCode[] = [
+  "SN",
+  "BF",
+  "TG",
+  "GA",
+  "BJ",
+  "CI",
+  "ML",
+  "CM",
+  "CG",
+];
 
 // Same photos as the existing storage organizer, plus the animated preview.
 const IMAGES = [
+  "/products/storage-organizer-original-fr.gif",
   "/products/storage-organizer-after-fr-optimized.webp",
   "/products/storage-organizer-before-fr-optimized.webp",
   "/products/storage-organizer-features-fr-optimized.webp",
@@ -128,7 +159,9 @@ function productFor(country: CountryCode): Product {
       faq: [],
     },
     priceUSD: Math.round((TEST_ORGANIZER_PRICE_XOF / XOF_PER_USD) * 100) / 100,
-    marketPrices: { [country]: TEST_ORGANIZER_PRICE_XOF },
+    ...(CFA_PRICE_MARKETS.includes(country)
+      ? { marketPrices: { [country]: TEST_ORGANIZER_PRICE_XOF } }
+      : {}),
     availableIn: [country],
     images: IMAGES,
     colors: [],

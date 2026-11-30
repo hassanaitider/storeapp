@@ -11,6 +11,10 @@ export type MarketKey =
   | "TG"
   | "GA"
   | "BJ"
+  | "CI"
+  | "ML"
+  | "CM"
+  | "CG"
   | "KE"
   | "TZ"
   | "KE_SW"
@@ -276,6 +280,58 @@ export const MARKETS: Record<MarketKey, Market> = {
     currency: "XOF",
     locale: "fr",
     switchLabel: "Bénin · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  CI: {
+    key: "CI",
+    country: "CI",
+    currency: "XOF",
+    locale: "fr",
+    switchLabel: "Côte d'Ivoire · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  ML: {
+    key: "ML",
+    country: "ML",
+    currency: "XOF",
+    locale: "fr",
+    switchLabel: "Mali · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  CM: {
+    key: "CM",
+    country: "CM",
+    currency: "XAF",
+    locale: "fr",
+    switchLabel: "Cameroun · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  CG: {
+    key: "CG",
+    country: "CG",
+    currency: "XAF",
+    locale: "fr",
+    switchLabel: "Congo · FR",
     packs: [
       { quantity: 1, price: 22000 },
       { quantity: 2, price: 39000 },
