@@ -101,9 +101,11 @@ export interface ProductLandingSection {
   titleAr: string;
   titleEn: string;
   titleEs?: string;
+  titleFr?: string;
   bodyAr: string;
   bodyEn: string;
   bodyEs?: string;
+  bodyFr?: string;
   image?: string;
 }
 
@@ -111,22 +113,27 @@ export interface ProductLandingFaq {
   questionAr: string;
   questionEn: string;
   questionEs?: string;
+  questionFr?: string;
   answerAr: string;
   answerEn: string;
   answerEs?: string;
+  answerFr?: string;
 }
 
 export interface ProductLanding {
   headlineAr: string;
   headlineEn: string;
   headlineEs?: string;
+  headlineFr?: string;
   introAr: string;
   introEn: string;
   introEs?: string;
+  introFr?: string;
   sections: ProductLandingSection[];
   benefitsAr: string[];
   benefitsEn: string[];
   benefitsEs?: string[];
+  benefitsFr?: string[];
   faq: ProductLandingFaq[];
   reviews?: ProductBuyerReview[];
   /** Landscape product clip shown at the top of the description */
@@ -152,6 +159,7 @@ export interface ProductLandingHighlight {
   titleAr: string;
   titleEn: string;
   titleEs?: string;
+  titleFr?: string;
 }
 
 /** Real buyer reviews of the same model, masked name as shown at the source */
@@ -171,6 +179,7 @@ export interface ProductColor {
   id: string;
   nameAr: string;
   nameEn: string;
+  nameFr?: string;
   /** CSS color value, e.g. #1f3d36 */
   hex: string;
   /** Optional second tone (e.g. bag side panel) */
@@ -191,6 +200,7 @@ export interface ProductQtyOffer {
   labelAr?: string;
   labelEn?: string;
   labelEs?: string;
+  labelFr?: string;
   /** Overrides the generic "Compra N" line in the LATAM COD pack picker */
   codLabelEs?: string;
   /** Highlight as recommended tier */
@@ -203,13 +213,16 @@ export interface Product {
   categoryId: string;
   nameAr: string;
   nameEn: string;
+  nameFr?: string;
   nameEs?: string;
   descriptionAr: string;
   descriptionEn: string;
   descriptionEs?: string;
+  descriptionFr?: string;
   detailsAr: string[];
   detailsEn: string[];
   detailsEs?: string[];
+  detailsFr?: string[];
   /** Base catalog price in USD (fallback) */
   priceUSD: number;
   compareAtUSD?: number;
@@ -236,8 +249,10 @@ export interface Product {
   qtyUpsellEnabled?: boolean;
   qtyOfferTitleAr?: string;
   qtyOfferTitleEn?: string;
+  qtyOfferTitleFr?: string;
   qtyOfferHintAr?: string;
   qtyOfferHintEn?: string;
+  qtyOfferHintFr?: string;
   /**
    * When true, qtyUpsellEnabled is an explicit merchant choice.
    * Legacy catalogs wrote false on every product and hid LATAM packs —
