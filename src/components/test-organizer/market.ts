@@ -5,7 +5,16 @@ import type { CountryCode, CurrencyCode } from "@/lib/types";
  * Markets supported by the standalone test-organizer landing page.
  * Add a market (e.g. TZ / TZS) by adding an entry here with its own prices.
  */
-export type MarketKey = "SN" | "KE" | "TZ" | "KE_SW" | "TZ_SW";
+export type MarketKey =
+  | "SN"
+  | "BF"
+  | "TG"
+  | "GA"
+  | "BJ"
+  | "KE"
+  | "TZ"
+  | "KE_SW"
+  | "TZ_SW";
 export type PageLocale = "fr" | "en" | "sw";
 
 export interface Pack {
@@ -208,6 +217,58 @@ export const MARKETS: Record<MarketKey, Market> = {
     currency: "XOF",
     locale: "fr",
     switchLabel: "Sénégal · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  BF: {
+    key: "BF",
+    country: "BF",
+    currency: "XOF",
+    locale: "fr",
+    switchLabel: "Burkina Faso · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  TG: {
+    key: "TG",
+    country: "TG",
+    currency: "XOF",
+    locale: "fr",
+    switchLabel: "Togo · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  GA: {
+    key: "GA",
+    country: "GA",
+    currency: "XAF",
+    locale: "fr",
+    switchLabel: "Gabon · FR",
+    packs: [
+      { quantity: 1, price: 22000 },
+      { quantity: 2, price: 39000 },
+      { quantity: 3, price: 54000 },
+    ],
+    copy: FR,
+  },
+  BJ: {
+    key: "BJ",
+    country: "BJ",
+    currency: "XOF",
+    locale: "fr",
+    switchLabel: "Bénin · FR",
     packs: [
       { quantity: 1, price: 22000 },
       { quantity: 2, price: 39000 },

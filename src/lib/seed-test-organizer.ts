@@ -1,6 +1,6 @@
-import type { Product } from "./types";
+import type { CountryCode, Product } from "./types";
 
-/** Senegal price, in XOF (FCFA). */
+/** West Africa price, in XOF (FCFA). Same number in XAF for Gabon. */
 export const TEST_ORGANIZER_PRICE_XOF = 22000;
 
 /** XOF per USD, same default as DEFAULT_CURRENCY_RATES.XOF */
@@ -8,7 +8,10 @@ const XOF_PER_USD = 600;
 
 export const TEST_ORGANIZER_ID = "prod-test-organizer-sn";
 
-// Same photos as the existing storage organizer.
+/** Senegal keeps the original slug; each other market gets a `-xx` suffix. */
+const MARKETS: CountryCode[] = ["SN", "BF", "TG", "GA", "BJ"];
+
+// Same photos as the existing storage organizer, plus the animated preview.
 const IMAGES = [
   "/products/storage-organizer-after-optimized.webp",
   "/products/storage-organizer-before-optimized.webp",
@@ -16,13 +19,16 @@ const IMAGES = [
   "/products/storage-organizer-foldable-optimized.webp",
   "/products/storage-organizer-stack-optimized.webp",
   "/products/storage-organizer-dimensions-optimized.webp",
+  "/products/organizer-demo.gif",
 ];
 
-export const TEST_ORGANIZER_PRODUCTS: Product[] = [
-  {
-    id: TEST_ORGANIZER_ID,
-    slug: "test-organizer",
-    categoryId: "cat-SN",
+function productFor(country: CountryCode): Product {
+  const suffix = country.toLowerCase();
+  const isSenegal = country === "SN";
+  return {
+    id: isSenegal ? TEST_ORGANIZER_ID : `prod-test-organizer-${suffix}`,
+    slug: isSenegal ? "test-organizer" : `test-organizer-${suffix}`,
+    categoryId: `cat-${country}`,
     nameAr: "منظم تخزين تجريبي",
     nameEn: "Test Organizer",
     nameFr: "Organisateur de rangement",
@@ -48,8 +54,8 @@ export const TEST_ORGANIZER_PRODUCTS: Product[] = [
       "Paiement à la livraison",
     ],
     priceUSD: Math.round((TEST_ORGANIZER_PRICE_XOF / XOF_PER_USD) * 100) / 100,
-    marketPrices: { SN: TEST_ORGANIZER_PRICE_XOF },
-    availableIn: ["SN"],
+    marketPrices: { [country]: TEST_ORGANIZER_PRICE_XOF },
+    availableIn: [country],
     images: IMAGES,
     colors: [],
     customColorEnabled: false,
@@ -58,5 +64,7 @@ export const TEST_ORGANIZER_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     createdAt: "2026-11-29T00:00:00.000Z",
-  },
-];
+  };
+}
+
+export const TEST_ORGANIZER_PRODUCTS: Product[] = MARKETS.map(productFor);
