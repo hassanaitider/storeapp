@@ -30,6 +30,9 @@ export interface Img {
   /** Intrinsic size: gives the image its natural height (w-full h-auto). */
   width?: number;
   height?: number;
+  /** Benefit-driven caption shown under the image. */
+  title?: string;
+  text?: string;
 }
 
 export interface Copy {
@@ -102,37 +105,54 @@ const FR: Copy = {
     {
       ...IMG.problem1,
       alt: "Un mécanicien frustré qui peine à desserrer un boulon dans un moteur",
+      title: "Coincé dans le moteur, à bout de patience",
+      text: "Dans un espace étroit, une clé classique ne trouve pas la prise et vous fait perdre un temps précieux.",
     },
-    { ...IMG.problem2, alt: "Une clé plate qui glisse sur un boulon rouillé" },
+    {
+      ...IMG.problem2,
+      alt: "Une clé plate qui glisse sur un boulon rouillé",
+      title: "La clé patine sur la rouille",
+      text: "Sur un boulon rouillé, la clé plate glisse, arrondit les angles et rend le démontage encore plus difficile.",
+    },
     {
       ...IMG.problem3,
       alt: "Une pièce métallique abîmée par une clé qui a dérapé",
+      title: "Pièce abîmée, travail à refaire",
+      text: "Un seul dérapage suffit à marquer le métal : la pièce est à remplacer et la réparation s'éternise.",
     },
   ],
   solutionTitle: "La solution : une clé, tous les boulons",
   solutionImage: {
     ...IMG.solution1,
     alt: "La clé universelle qui serre fermement un écrou",
+    title: "Une prise ferme sur chaque écrou",
+    text: "Ses mâchoires intérieures enserrent l'écrou de tous les côtés pour mordre là où une clé classique glisse, même sur un angle usé.",
   },
   demoTitle: "Voyez-la en action",
   demo: {
     ...IMG.demo,
     alt: "La clé universelle en action, vue de près",
+    title: "Le mécanisme de près",
+    text: "Le manchon moleté assure une bonne prise en main et les mâchoires s'adaptent à l'écrou : plus besoin de chercher la bonne taille.",
   },
   uses: {
     ...IMG.solution2,
     alt: "La clé montée sur une perceuse et sur un cliquet, pour la voiture et le vélo",
+    title: "Perceuse ou cliquet : vous choisissez",
+    text: "Montez-la sur une perceuse pour aller vite, ou sur un cliquet pour les endroits serrés : moteur de voiture, pédalier de vélo, petites réparations de la maison.",
   },
   compareTitle: "Une pièce au lieu d'une caisse à outils",
   compareBefore: {
     ...IMG.before,
     alt: "Une caisse à outils encombrée de douilles de toutes tailles",
     label: "Avant : caisse pleine",
+    text: "Des douilles de chaque taille à trier, chercher et transporter.",
   },
   compareAfter: {
     ...IMG.after,
     alt: "La clé universelle compacte, une seule pièce pour toutes les tailles",
     label: "Après : une seule clé",
+    text: "Une seule clé compacte, prête pour tous vos boulons.",
   },
   benefits: [
     {
@@ -177,37 +197,54 @@ const EN: Copy = {
     {
       ...IMG.problem1,
       alt: "A frustrated mechanic struggling to loosen a bolt inside an engine",
+      title: "Stuck in the engine, out of patience",
+      text: "In a tight space, a regular wrench can't find a grip and costs you precious time.",
     },
-    { ...IMG.problem2, alt: "A flat wrench slipping on a rusty bolt" },
+    {
+      ...IMG.problem2,
+      alt: "A flat wrench slipping on a rusty bolt",
+      title: "The wrench slips on rust",
+      text: "On a rusty bolt, a flat wrench slides, rounds off the corners and makes the job even harder.",
+    },
     {
       ...IMG.problem3,
       alt: "A metal part damaged by a wrench that slipped",
+      title: "Damaged part, job to redo",
+      text: "One slip is enough to scar the metal: the part needs replacing and the repair drags on.",
     },
   ],
   solutionTitle: "The fix: one wrench, every bolt",
   solutionImage: {
     ...IMG.solution1,
     alt: "The universal wrench gripping a nut firmly",
+    title: "A firm grip on every nut",
+    text: "Its inner jaws close around the nut on all sides, biting where a regular wrench slips, even on a worn corner.",
   },
   demoTitle: "See it in action",
   demo: {
     ...IMG.demo,
     alt: "The universal wrench in action, close up",
+    title: "The mechanism up close",
+    text: "The knurled sleeve gives a secure hold and the jaws adapt to the nut, so you never hunt for the right size.",
   },
   uses: {
     ...IMG.solution2,
     alt: "The wrench fitted on a drill and on a ratchet, for the car and the bike",
+    title: "Drill or ratchet: your choice",
+    text: "Fit it on a drill for speed, or on a ratchet for tight spots: car engines, bike cranks, small repairs around the house.",
   },
   compareTitle: "One piece instead of a toolbox",
   compareBefore: {
     ...IMG.before,
     alt: "A cluttered toolbox full of sockets of every size",
     label: "Before: a full box",
+    text: "Sockets of every size to sort, search and carry.",
   },
   compareAfter: {
     ...IMG.after,
     alt: "The compact universal wrench, one piece for every size",
     label: "After: one wrench",
+    text: "One compact wrench, ready for all your bolts.",
   },
   benefits: [
     { title: "Rusty or damaged bolts", text: "Grips where others slip." },

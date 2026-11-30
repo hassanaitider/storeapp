@@ -11,6 +11,7 @@ import {
   isSupportedCountry,
   pageLang,
   resolveMarket,
+  type Img,
   type Lang,
 } from "./market";
 
@@ -63,6 +64,34 @@ function Pic({
       sizes="(min-width: 768px) 768px, 100vw"
       className="h-auto w-full rounded-xl bg-white object-cover"
     />
+  );
+}
+
+/** Image with its benefit-driven title and description underneath. */
+function Figure({
+  img,
+  unoptimized,
+}: {
+  img: Img;
+  unoptimized?: boolean;
+}) {
+  const { title, text, ...pic } = img;
+  return (
+    <figure>
+      <Pic {...pic} unoptimized={unoptimized} />
+      {title || text ? (
+        <figcaption className="mt-2 px-1">
+          {title ? (
+            <h3 className="text-lg font-bold leading-snug text-[var(--fg)]">
+              {title}
+            </h3>
+          ) : null}
+          {text ? (
+            <p className="mt-1 text-base text-[var(--muted)]">{text}</p>
+          ) : null}
+        </figcaption>
+      ) : null}
+    </figure>
   );
 }
 
@@ -139,9 +168,9 @@ export function Landing({
           {copy.problemTitle}
         </h2>
         <p className="mt-1 text-base text-[var(--muted)]">{copy.problemText}</p>
-        <div className="mt-3 space-y-2">
+        <div className="mt-3 space-y-6">
           {copy.problemImages.map((img) => (
-            <Pic key={img.src} {...img} />
+            <Figure key={img.src} img={img} />
           ))}
         </div>
       </section>
@@ -152,7 +181,7 @@ export function Landing({
           {copy.solutionTitle}
         </h2>
         <div className="mt-3">
-          <Pic {...copy.solutionImage} />
+          <Figure img={copy.solutionImage} />
         </div>
         <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
           {copy.benefitsTitle}
@@ -194,10 +223,10 @@ export function Landing({
         </h2>
         <div className="mt-3">
           {/* The only animated file on the page: not optimized, to keep motion. */}
-          <Pic {...copy.demo} unoptimized />
+          <Figure img={copy.demo} unoptimized />
         </div>
-        <div className="mt-3">
-          <Pic {...copy.uses} />
+        <div className="mt-6">
+          <Figure img={copy.uses} />
         </div>
       </section>
 
@@ -210,8 +239,15 @@ export function Landing({
           {[copy.compareBefore, copy.compareAfter].map((c) => (
             <figure key={c.src}>
               <Pic src={c.src} alt={c.alt} ratio="aspect-[4/3]" />
-              <figcaption className="mt-1 text-center text-sm font-semibold text-[var(--muted)]">
-                {c.label}
+              <figcaption className="mt-1 text-center">
+                <span className="block text-sm font-bold text-[var(--fg)]">
+                  {c.label}
+                </span>
+                {c.text ? (
+                  <span className="mt-0.5 block text-sm text-[var(--muted)]">
+                    {c.text}
+                  </span>
+                ) : null}
               </figcaption>
             </figure>
           ))}
