@@ -89,7 +89,11 @@ export function Landing({
       : DEFAULT_MARKET;
   const market = resolveMarket(countryCode);
   const lang: Lang =
-    urlLang ?? pageLang(store.hydrated ? store.locale : undefined, market.country);
+    urlLang ??
+    pageLang(
+      store.hydrated && store.localeManual ? store.locale : undefined,
+      market.country,
+    );
 
   const copy = getCopy(lang);
   const price = formatMoney(market.packs[0].price, market, lang);
@@ -142,7 +146,7 @@ export function Landing({
         </div>
       </section>
 
-      {/* 3. The solution: image, benefits, the single animation, uses */}
+      {/* 3. The solution: image and benefits */}
       <section className="mt-10" aria-labelledby="sw-solution">
         <h2 id="sw-solution" className="text-xl font-bold text-[var(--fg)]">
           {copy.solutionTitle}
@@ -166,10 +170,28 @@ export function Landing({
             </li>
           ))}
         </ul>
+      </section>
 
-        <h3 className="mt-6 text-lg font-bold text-[var(--fg)]">
+      {/* 4. Packs + order form, middle of the page (key resets the form when market or language changes) */}
+      <section
+        id="order"
+        className="mt-10 rounded-2xl bg-[var(--sand)] p-5 text-center"
+      >
+        <h2 className="text-xl font-bold text-[var(--fg)]">{copy.orderTitle}</h2>
+        <div className="mt-4">
+          <OrderForm
+            key={`${market.key}-${lang}`}
+            marketKey={market.key}
+            lang={lang}
+          />
+        </div>
+      </section>
+
+      {/* 5. The single animation and the uses */}
+      <section className="mt-10" aria-labelledby="sw-demo">
+        <h2 id="sw-demo" className="text-xl font-bold text-[var(--fg)]">
           {copy.demoTitle}
-        </h3>
+        </h2>
         <div className="mt-3">
           {/* The only animated file on the page: not optimized, to keep motion. */}
           <Pic {...copy.demo} unoptimized />
@@ -179,7 +201,7 @@ export function Landing({
         </div>
       </section>
 
-      {/* 4. Toolbox vs one compact tool */}
+      {/* 6. Toolbox vs one compact tool */}
       <section className="mt-10" aria-labelledby="sw-compare">
         <h2 id="sw-compare" className="text-xl font-bold text-[var(--fg)]">
           {copy.compareTitle}
@@ -193,21 +215,6 @@ export function Landing({
               </figcaption>
             </figure>
           ))}
-        </div>
-      </section>
-
-      {/* 5. Packs + order form (key resets the form when market or language changes) */}
-      <section
-        id="order"
-        className="mt-10 rounded-2xl bg-[var(--sand)] p-5 text-center"
-      >
-        <h2 className="text-xl font-bold text-[var(--fg)]">{copy.orderTitle}</h2>
-        <div className="mt-4">
-          <OrderForm
-            key={`${market.key}-${lang}`}
-            marketKey={market.key}
-            lang={lang}
-          />
         </div>
       </section>
 

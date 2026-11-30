@@ -1,21 +1,16 @@
-import {
-  AFRICAN_STORE_MARKET_CODES,
-  ENGLISH_MARKET_CODES,
-  currencyForCountry,
-} from "@/lib/countries";
 import { DEFAULT_CURRENCY_RATES } from "@/lib/currency";
 import type { CountryCode, CurrencyCode } from "@/lib/types";
 
 /**
- * Markets for the standalone socket-wrench landing page: every African market
- * of the store, each in its own local currency, in French or English.
+ * Markets for the standalone socket-wrench landing page. Each market has its
+ * own currency, language and the exact bundle prices (1 / 2 / 3 pieces) in
+ * MARKET_DEFS below. Self-contained on purpose: it only needs the store's
+ * CountryCode / CurrencyCode types and FX rates.
  *
- * Pricing: Senegal's packs are the reference (XOF). Every other XOF country
- * reuses them; other currencies are derived from the same USD value with the
- * store's default rates and rounded. The derived prices are a starting point:
- * edit PRICE_OVERRIDES to pin an exact price for a country.
+ * Not available yet: BF, TG, GA, BJ. The store does not know these countries
+ * (no CountryCode / COUNTRIES entry), so /api/orders would reject their orders.
  */
-export type MarketKey = CountryCode;
+export type MarketKey = string;
 export type Lang = "fr" | "en" | "sw";
 
 /** Product id used only when DRY_RUN is off (must exist in the catalog). */
@@ -317,51 +312,43 @@ export function getCopy(lang: Lang): Copy {
 
 /* ---------------------------- Markets & prices ---------------------------- */
 
-/** Senegal reference packs (XOF), set by the owner. */
-const SN_PACKS: Pack[] = [
-  { quantity: 1, price: 25999 },
-  { quantity: 2, price: 46800 },
-  { quantity: 3, price: 62400 },
-];
-
-/** Pin an exact price per country (local currency): { KE: [p1, p2, p3] }. */
-const PRICE_OVERRIDES: Partial<Record<CountryCode, [number, number, number]>> =
-  {};
-
-function niceRound(n: number): number {
-  if (n >= 100000) return Math.round(n / 1000) * 1000;
-  if (n >= 10000) return Math.round(n / 500) * 500;
-  if (n >= 1000) return Math.round(n / 50) * 50;
-  if (n >= 100) return Math.round(n / 5) * 5;
-  return Math.round(n);
+interface MarketDef {
+  currency: CurrencyCode;
+  lang: Lang;
+  /** Exact prices for 1 / 2 / 3 pieces, in the local currency. */
+  prices: [number, number, number];
 }
 
-function packsFor(country: CountryCode, currency: CurrencyCode): Pack[] {
-  const pinned = PRICE_OVERRIDES[country];
-  if (pinned) {
-    return pinned.map((price, i) => ({ quantity: i + 1, price }));
-  }
-  if (currency === "XOF") return SN_PACKS;
-  const usd = SN_PACKS[0].price / DEFAULT_CURRENCY_RATES.XOF;
-  const unit = niceRound(usd * (DEFAULT_CURRENCY_RATES[currency] || 1));
-  // Same 1 / 1.8 / 2.4 ratios as the Senegal packs.
-  return [
-    { quantity: 1, price: unit },
-    { quantity: 2, price: niceRound(unit * 1.8) },
-    { quantity: 3, price: niceRound(unit * 2.4) },
-  ];
-}
+const FR_XOF: [number, number, number] = [25500, 45999, 61300];
+
+const MARKET_DEFS: Record<string, MarketDef> = {
+  // English-speaking
+  TZ: { currency: "TZS", lang: "en", prices: [60600, 108999, 145300] },
+  ZM: { currency: "ZMW", lang: "en", prices: [770, 1389, 1850] },
+  KE: { currency: "KES", lang: "en", prices: [4700, 8300, 11100] },
+  UG: { currency: "UGX", lang: "en", prices: [157500, 283500, 378000] },
+  // Francophone: same price in XOF / XAF (1 XAF = 1 XOF)
+  SN: { currency: "XOF", lang: "fr", prices: FR_XOF },
+  CI: { currency: "XOF", lang: "fr", prices: FR_XOF },
+  ML: { currency: "XOF", lang: "fr", prices: FR_XOF },
+  GN: { currency: "XOF", lang: "fr", prices: FR_XOF },
+  CM: { currency: "XAF", lang: "fr", prices: FR_XOF },
+  CG: { currency: "XAF", lang: "fr", prices: FR_XOF },
+  CD: { currency: "XAF", lang: "fr", prices: FR_XOF },
+};
 
 export const DEFAULT_MARKET: MarketKey = "SN";
 
 export const MARKETS: Record<string, Market> = Object.fromEntries(
-  AFRICAN_STORE_MARKET_CODES.map((code) => {
-    const currency = currencyForCountry(code);
-    return [
-      code,
-      { key: code, country: code, currency, packs: packsFor(code, currency) },
-    ];
-  }),
+  Object.entries(MARKET_DEFS).map(([code, d]) => [
+    code,
+    {
+      key: code,
+      country: code as CountryCode,
+      currency: d.currency,
+      packs: d.prices.map((price, i) => ({ quantity: i + 1, price })),
+    } satisfies Market,
+  ]),
 );
 
 export function isSupportedCountry(code: string | undefined | null): boolean {
@@ -373,9 +360,9 @@ export function resolveMarket(code: string | undefined | null): Market {
   return c && c in MARKETS ? MARKETS[c] : MARKETS[DEFAULT_MARKET];
 }
 
-/** English markets open in English, the others in French. */
+/** Each market opens in its own language (English or French). */
 export function defaultLang(country: CountryCode): Lang {
-  return ENGLISH_MARKET_CODES.includes(country) ? "en" : "fr";
+  return MARKET_DEFS[country]?.lang ?? "fr";
 }
 
 /** The shopper's chosen site language wins when we have it; otherwise the market's. */

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Landing } from "@/components/socket-wrench/Landing";
 
 export const metadata: Metadata = {
-  title: "Socket Wrench",
-  description: "Standalone test landing page: universal socket wrench.",
-  robots: { index: false, follow: false },
+  title: "Universal Multi-function Socket Wrench",
+  description:
+    "One universal wrench that fits on your drill: loosen rusty or rounded bolts in seconds. Pay on delivery.",
 };
 
 type Param = string | string[] | undefined;

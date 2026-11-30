@@ -25,11 +25,11 @@ function isValidCheckoutPhone(phone: string, country: CountryCode): boolean {
 /**
  * Cash-on-delivery order form for the standalone socket-wrench landing page.
  *
- * DRY_RUN = true: validates and shows the confirmation, but sends NOTHING.
- * Going live POSTs to /api/orders, which also fires Meta CAPI Lead/Purchase
- * events, so flip this only for a real, registered product.
+ * DRY_RUN = false: LIVE. Orders are POSTed to /api/orders, which saves them
+ * and fires the Meta CAPI Lead/Purchase events. Set it back to true to
+ * validate and show the confirmation without sending anything.
  */
-const DRY_RUN = true;
+const DRY_RUN = false;
 
 export function OrderForm({
   marketKey,
@@ -70,8 +70,11 @@ export function OrderForm({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            id: `socket-wrench-${Date.now()}`,
+            id: `socket-wrench-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             country,
+            currency: market.currency,
+            locale: lang === "fr" ? "fr" : "en",
+            totalUSD: priceUSD(market, pack.price),
             items: [
               {
                 productId: SOCKET_WRENCH_ID,
