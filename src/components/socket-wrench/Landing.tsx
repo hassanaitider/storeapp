@@ -97,22 +97,22 @@ export function Landing({
 
   const copy = getCopy(lang);
   const price = formatMoney(market.packs[0].price, market, lang);
-  
+
   return (
     <main
       dir="ltr"
       lang={copy.htmlLang}
-      className="mx-auto w-full max-w-md px-4 pb-24 pt-4 md:max-w-3xl md:pt-8"
+      className="mx-auto w-full max-w-md px-4 pb-24 pt-4 md:grid md:max-w-5xl md:grid-cols-2 md:gap-x-10 md:pt-6"
     >
       {/* 1. Hook, then the main product image (Mobile First) */}
-      <section aria-labelledby="sw-title">
+      <section aria-labelledby="sw-title" className="md:col-start-1 md:row-start-1">
         <h1
           id="sw-title"
-          className="text-2xl font-bold leading-tight text-[var(--fg)] md:text-4xl"
+          className="text-2xl font-bold leading-tight text-[var(--fg)] md:text-3xl"
         >
           {copy.hook}
         </h1>
-        <div className="mt-4">
+        <div className="mt-4 md:mx-auto md:max-w-[340px]">
           <Pic
             src="/products/socket-wrench-main.webp"
             alt={copy.imageAlt}
@@ -134,7 +134,7 @@ export function Landing({
       </section>
 
       {/* 2. The problem */}
-      <section className="mt-10" aria-labelledby="sw-problem">
+      <section className="mt-10 md:col-span-2 md:mx-auto md:w-full md:max-w-3xl" aria-labelledby="sw-problem">
         <h2 id="sw-problem" className="text-xl font-bold text-[var(--fg)]">
           {copy.problemTitle}
         </h2>
@@ -147,7 +147,7 @@ export function Landing({
       </section>
 
       {/* 3. The solution: image and benefits */}
-      <section className="mt-10" aria-labelledby="sw-solution">
+      <section className="mt-10 md:col-span-2 md:mx-auto md:w-full md:max-w-3xl" aria-labelledby="sw-solution">
         <h2 id="sw-solution" className="text-xl font-bold text-[var(--fg)]">
           {copy.solutionTitle}
         </h2>
@@ -175,7 +175,7 @@ export function Landing({
       {/* 4. Packs + order form, middle of the page (key resets the form when market or language changes) */}
       <section
         id="order"
-        className="mt-10 rounded-2xl bg-[var(--sand)] p-5 text-center"
+        className="mt-10 rounded-2xl bg-[var(--sand)] p-5 text-center md:col-start-2 md:row-start-1 md:mt-0 md:self-start"
       >
         <h2 className="text-xl font-bold text-[var(--fg)]">{copy.orderTitle}</h2>
         <div className="mt-4">
@@ -188,7 +188,7 @@ export function Landing({
       </section>
 
       {/* 5. The single animation and the uses */}
-      <section className="mt-10" aria-labelledby="sw-demo">
+      <section className="mt-10 md:col-span-2 md:mx-auto md:w-full md:max-w-3xl" aria-labelledby="sw-demo">
         <h2 id="sw-demo" className="text-xl font-bold text-[var(--fg)]">
           {copy.demoTitle}
         </h2>
@@ -202,7 +202,7 @@ export function Landing({
       </section>
 
       {/* 6. Toolbox vs one compact tool */}
-      <section className="mt-10" aria-labelledby="sw-compare">
+      <section className="mt-10 md:col-span-2 md:mx-auto md:w-full md:max-w-3xl" aria-labelledby="sw-compare">
         <h2 id="sw-compare" className="text-xl font-bold text-[var(--fg)]">
           {copy.compareTitle}
         </h2>

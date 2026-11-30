@@ -7,8 +7,11 @@ import type { CountryCode, CurrencyCode } from "@/lib/types";
  * MARKET_DEFS below. Self-contained on purpose: it only needs the store's
  * CountryCode / CurrencyCode types and FX rates.
  *
- * Not available yet: BF, TG, GA, BJ. The store does not know these countries
- * (no CountryCode / COUNTRIES entry), so /api/orders would reject their orders.
+ * Only countries enabled in the store whose real currency fits the price list.
+ * Left out on purpose:
+ *  - BF, TG, GA, BJ: not enabled in the store (/api/orders rejects them).
+ *  - GN (GNF) and CD (CDF/USD): the CFA-franc prices do not apply to them;
+ *    add them here once their own-currency prices are decided.
  */
 export type MarketKey = string;
 export type Lang = "fr" | "en" | "sw";
@@ -327,14 +330,12 @@ const MARKET_DEFS: Record<string, MarketDef> = {
   ZM: { currency: "ZMW", lang: "en", prices: [770, 1389, 1850] },
   KE: { currency: "KES", lang: "en", prices: [4700, 8300, 11100] },
   UG: { currency: "UGX", lang: "en", prices: [157500, 283500, 378000] },
-  // Francophone: same price in XOF / XAF (1 XAF = 1 XOF)
+  // Francophone countries that really use the CFA franc (same price, 1 XAF = 1 XOF)
   SN: { currency: "XOF", lang: "fr", prices: FR_XOF },
   CI: { currency: "XOF", lang: "fr", prices: FR_XOF },
   ML: { currency: "XOF", lang: "fr", prices: FR_XOF },
-  GN: { currency: "XOF", lang: "fr", prices: FR_XOF },
   CM: { currency: "XAF", lang: "fr", prices: FR_XOF },
   CG: { currency: "XAF", lang: "fr", prices: FR_XOF },
-  CD: { currency: "XAF", lang: "fr", prices: FR_XOF },
 };
 
 export const DEFAULT_MARKET: MarketKey = "SN";
