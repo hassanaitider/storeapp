@@ -269,7 +269,9 @@ function ProductPageInner() {
             ? "المنتج غير موجود"
             : locale === "es"
               ? "Producto no encontrado"
-              : "Product not found"}
+              : locale === "fr"
+            ? "Produit introuvable"
+            : "Product not found"}
         </p>
         <Link href="/shop" className="mt-4 inline-block text-brand-700 underline">
           {t.nav.shop}
@@ -514,7 +516,9 @@ function ProductPageInner() {
                   ? "شاهد الآراء"
                   : locale === "es"
                     ? "Ver opiniones"
-                    : "See reviews"}
+                    : locale === "fr"
+                  ? "Voir les avis"
+                  : "See reviews"}
               </a>
             ) : (
             <span>

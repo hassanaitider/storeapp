@@ -128,7 +128,7 @@ export function ProLanding({ product, locale }: { product: Product; locale: Loca
   const details = pickList(product, "details", locale);
   const benefits = pickList(landing, "benefits", locale);
   const orderLabel =
-    locale === "ar" ? "اطلب الآن — الدفع عند الاستلام" : locale === "es" ? "Pide ahora — pago contra entrega" : "Order now — cash on delivery";
+    locale === "ar" ? "اطلب الآن — الدفع عند الاستلام" : locale === "es" ? "Pide ahora — pago contra entrega" : locale === "fr" ? "Commander maintenant — paiement à la livraison" : "Order now — cash on delivery";
 
   return (
     <div className="mt-14 space-y-14 sm:space-y-16">

@@ -98,6 +98,8 @@ export function ProductDetailSections({
               ? "شاهده عن قرب"
               : locale === "es"
                 ? "Mírala de cerca"
+                : locale === "fr"
+                ? "Regardez-le de près"
                 : "See it up close"}
           </h3>
           <div className="mt-5 aspect-video w-full overflow-hidden rounded-[1.25rem] border border-sand-200 bg-ink-900 shadow-[0_12px_40px_rgba(14,34,29,0.08)]">
@@ -118,6 +120,8 @@ export function ProductDetailSections({
               ? "معاينة متحركة للمنتج"
               : locale === "es"
                 ? "Vista previa animada del producto"
+                : locale === "fr"
+                ? "Aperçu animé du produit"
                 : "Animated product preview"}
           </p>
         </section>
@@ -194,6 +198,8 @@ export function ProductDetailSections({
               ? "آراء مشترين لنفس الموديل"
               : locale === "es"
                 ? "Opiniones de compradores de este mismo modelo"
+                : locale === "fr"
+                ? "Avis d'acheteurs de ce même modèle"
                 : "Reviews from buyers of this same model"}
           </h3>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -203,6 +209,8 @@ export function ProductDetailSections({
                   ? review.textAr
                   : locale === "es"
                     ? review.textEs ?? review.textEn
+                    : locale === "fr"
+                    ? review.textFr ?? review.textEn
                     : review.textEn;
               return (
                 <li
@@ -215,7 +223,11 @@ export function ProductDetailSections({
                     </span>
                     {review.countryAr || review.countryEn ? (
                       <span className="text-xs text-[var(--muted)]">
-                        {locale === "ar" ? review.countryAr : review.countryEn}
+                        {locale === "ar"
+                            ? review.countryAr
+                            : locale === "fr"
+                              ? review.countryFr ?? review.countryEn
+                              : review.countryEn}
                       </span>
                     ) : null}
                   </div>
@@ -235,7 +247,9 @@ export function ProductDetailSections({
                     {text ??
                       (locale === "ar"
                         ? `تقييم ${review.stars} نجوم بدون تعليق.`
-                        : `${review.stars}-star rating, no comment.`)}
+                        : locale === "fr"
+                ? `Note de ${review.stars} étoiles, sans commentaire.`
+                : `${review.stars}-star rating, no comment.`)}
                   </p>
                 </li>
               );

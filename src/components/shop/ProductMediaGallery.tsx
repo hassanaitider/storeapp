@@ -204,7 +204,9 @@ export function ProductMediaGallery({
                     ? "عرض بالحجم الكامل"
                     : locale === "es"
                       ? "Ver a tamaño completo"
-                      : "View full size"
+                      : locale === "fr"
+                    ? "Afficher en taille réelle"
+                    : "View full size"
                 }
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -276,7 +278,9 @@ export function ProductMediaGallery({
                 : "اضغط على الصورة لعرضها بوضوح بالحجم الكامل"
               : locale === "es"
                 ? "Toca la imagen para verla en tamaño completo"
-                : gifs.length
+                : locale === "fr"
+                  ? "Touchez l'image pour l'afficher en taille réelle"
+                  : gifs.length
                   ? "Tap the image or GIF to view it full size clearly"
                   : "Tap the image to view it full size clearly"}
           </p>

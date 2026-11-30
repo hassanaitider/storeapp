@@ -81,9 +81,13 @@ export function getProductQtyOffers(
         ? offer.quantity === 1
           ? "قطعة واحدة"
           : `${offer.quantity} قطع`
-        : offer.quantity === 1
-          ? "1 piece"
-          : `${offer.quantity} pieces`;
+        : locale === "fr"
+          ? offer.quantity === 1
+            ? "1 pièce"
+            : `${offer.quantity} pièces`
+          : offer.quantity === 1
+            ? "1 piece"
+            : `${offer.quantity} pieces`;
 
     return {
       quantity: offer.quantity,
@@ -92,7 +96,7 @@ export function getProductQtyOffers(
       unitLocal: Math.round((totalLocal / offer.quantity) * 100) / 100,
       savePercent,
       labelAr: offer.labelAr?.trim() || qtyLabel,
-      labelEn: offer.labelEn?.trim() || qtyLabel,
+      labelEn: locale === "fr" ? qtyLabel : offer.labelEn?.trim() || qtyLabel,
       codLabelEs: offer.codLabelEs?.trim() || undefined,
       popular: Boolean(offer.popular),
     };

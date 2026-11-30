@@ -157,7 +157,7 @@ function colorLabel(c: ProductColor, locale: Locale) {
   if (locale === "ar" && c.nameEn && c.nameEn !== c.nameAr) {
     return `${c.nameAr} · ${c.nameEn}`;
   }
-  return locale === "ar" ? c.nameAr : c.nameEn;
+  return locale === "ar" ? c.nameAr : locale === "fr" ? c.nameFr ?? c.nameEn : c.nameEn;
 }
 
 function isLightHex(hex: string) {

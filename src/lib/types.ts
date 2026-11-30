@@ -167,11 +167,13 @@ export interface ProductBuyerReview {
   name: string;
   countryAr?: string;
   countryEn?: string;
+  countryFr?: string;
   stars: number;
   /** Omit when the buyer left stars only */
   textAr?: string;
   textEn?: string;
   textEs?: string;
+  textFr?: string;
 }
 
 /** Color option shown on the product page swatches */

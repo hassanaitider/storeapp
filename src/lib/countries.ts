@@ -352,7 +352,6 @@ export const ENGLISH_MARKET_CODES: CountryCode[] = [
   "UG",
   "TZ",
   "ZM",
-  "CM",
 ];
 
 /** Markets where the storefront defaults to Spanish */
@@ -376,6 +375,7 @@ export const FRENCH_MARKET_CODES: CountryCode[] = [
   "CI",
   "CD",
   "CG",
+  "CM",
 ];
 
 /**

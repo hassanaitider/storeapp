@@ -25,6 +25,7 @@ const FALLBACK_REVIEWS: ProductBuyerReview[] = [
     name: "S***a",
     countryAr: "المغرب",
     countryEn: "Morocco",
+    countryFr: "Maroc",
     stars: 5,
     textAr: "المنتج وصل مزيان وبنفس الصور، والجودة كانت أحسن من المتوقع.",
     textEn: "The product arrived as shown, and quality was better than expected.",
@@ -34,6 +35,7 @@ const FALLBACK_REVIEWS: ProductBuyerReview[] = [
     name: "M***d",
     countryAr: "المغرب",
     countryEn: "Morocco",
+    countryFr: "Maroc",
     stars: 5,
     textAr: "خدمة التوصيل مزيانة والدفع عند الاستلام سهلني الطلب.",
     textEn: "Delivery service was good, and cash on delivery made ordering easy.",
@@ -43,6 +45,7 @@ const FALLBACK_REVIEWS: ProductBuyerReview[] = [
     name: "N***a",
     countryAr: "المغرب",
     countryEn: "Morocco",
+    countryFr: "Maroc",
     stars: 4,
     textAr: "المنتج عملي فالاستخدام اليومي وننصح به.",
     textEn: "Practical for daily use and I recommend it.",
@@ -434,7 +437,9 @@ export function SocialProof({
                     ? review.textAr
                     : locale === "es"
                       ? review.textEs ?? review.textEn
-                      : review.textEn;
+                      : locale === "fr"
+                    ? review.textFr ?? review.textEn
+                    : review.textEn;
                 return (
                   <li
                     key={`${review.name}-${i}`}
@@ -446,7 +451,11 @@ export function SocialProof({
                       </span>
                       {review.countryAr || review.countryEn ? (
                         <span className="text-xs text-[var(--muted)]">
-                          {locale === "ar" ? review.countryAr : review.countryEn}
+                          {locale === "ar"
+                            ? review.countryAr
+                            : locale === "fr"
+                              ? review.countryFr ?? review.countryEn
+                              : review.countryEn}
                         </span>
                       ) : null}
                     </div>
