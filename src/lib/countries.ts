@@ -316,6 +316,51 @@ export const COUNTRIES: CountryInfo[] = [
     flag: "🇨🇬",
     dial: "+242",
   },
+  {
+    code: "BF",
+    nameAr: "بوركينا فاسو",
+    nameEn: "Burkina Faso",
+    nameFr: "Burkina Faso",
+    currency: "XOF",
+    flag: "🇧🇫",
+    dial: "+226",
+  },
+  {
+    code: "TG",
+    nameAr: "توغو",
+    nameEn: "Togo",
+    nameFr: "Togo",
+    currency: "XOF",
+    flag: "🇹🇬",
+    dial: "+228",
+  },
+  {
+    code: "GA",
+    nameAr: "الغابون",
+    nameEn: "Gabon",
+    nameFr: "Gabon",
+    currency: "XAF",
+    flag: "🇬🇦",
+    dial: "+241",
+  },
+  {
+    code: "BJ",
+    nameAr: "بنين",
+    nameEn: "Benin",
+    nameFr: "Bénin",
+    currency: "XOF",
+    flag: "🇧🇯",
+    dial: "+229",
+  },
+  {
+    code: "FR",
+    nameAr: "فرنسا",
+    nameEn: "France",
+    nameFr: "France",
+    currency: "EUR",
+    flag: "🇫🇷",
+    dial: "+33",
+  },
 ];
 
 export const DEFAULT_COUNTRY: CountryCode = "MA";
@@ -344,6 +389,11 @@ export const STORE_MARKET_CODES: CountryCode[] = [
   "CI",
   "CD",
   "CG",
+  "BF",
+  "TG",
+  "GA",
+  "BJ",
+  "FR",
 ];
 
 /** Markets that open in English unless the shopper has chosen a language. */
@@ -376,6 +426,11 @@ export const FRENCH_MARKET_CODES: CountryCode[] = [
   "CD",
   "CG",
   "CM",
+  "BF",
+  "TG",
+  "GA",
+  "BJ",
+  "FR",
 ];
 
 /**
@@ -479,6 +534,11 @@ export function countryFromLocationSettings(
   if (tz === "africa/abidjan") return "CI";
   if (tz === "africa/kinshasa") return "CD";
   if (tz === "africa/brazzaville") return "CG";
+  if (tz === "africa/ouagadougou") return "BF";
+  if (tz === "africa/lome") return "TG";
+  if (tz === "africa/libreville") return "GA";
+  if (tz === "africa/porto-novo") return "BJ";
+  if (tz === "europe/paris") return "FR";
 
   if (tz.includes("mexico_city") || tz.includes("monterrey") || tz.includes("cancun")) {
     return "MX";

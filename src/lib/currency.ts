@@ -36,6 +36,7 @@ export const DEFAULT_CURRENCY_RATES: Record<CurrencyCode, number> = {
   XOF: 600,
   GNF: 8600,
   CDF: 2800,
+  EUR: 0.92,
 };
 
 /** Approximate retail FX rates relative to USD (display) */
@@ -302,6 +303,15 @@ export const CURRENCIES: CurrencyInfo[] = [
     symbol: "FCFA",
     rate: DEFAULT_CURRENCY_RATES.XAF,
     region: "africa",
+  },
+  {
+    code: "EUR",
+    nameAr: "يورو",
+    nameEn: "Euro",
+    nameFr: "Euro",
+    symbol: "€",
+    rate: DEFAULT_CURRENCY_RATES.EUR,
+    region: "europe",
   },
   {
     code: "XOF",

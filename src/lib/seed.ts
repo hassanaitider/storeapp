@@ -56,6 +56,11 @@ const CATEGORY_IMAGES: Record<string, string> = {
   CI: "/categories/flag-ci.svg",
   CD: "/categories/flag-cd.svg",
   CG: "/categories/flag-cg.svg",
+  BF: "/categories/flag-bf.svg",
+  TG: "/categories/flag-tg.svg",
+  GA: "/categories/flag-ga.svg",
+  BJ: "/categories/flag-bj.svg",
+  FR: "/categories/flag-fr.svg",
 };
 
 /** One category per open market, generated from STORE_MARKETS */

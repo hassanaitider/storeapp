@@ -41,7 +41,12 @@ export type CountryCode =
   | "GN"
   | "CI"
   | "CD"
-  | "CG";
+  | "CG"
+  | "BF"
+  | "TG"
+  | "GA"
+  | "BJ"
+  | "FR";
 
 export type CurrencyCode =
   | "SAR"
@@ -77,7 +82,8 @@ export type CurrencyCode =
   | "XAF"
   | "XOF"
   | "GNF"
-  | "CDF";
+  | "CDF"
+  | "EUR";
 
 export interface Category {
   id: string;
@@ -315,5 +321,5 @@ export interface CurrencyInfo {
   symbol: string;
   /** Multiply USD price by this to get local amount */
   rate: number;
-  region: "gulf" | "morocco" | "mena" | "usa" | "latam" | "africa";
+  region: "gulf" | "morocco" | "mena" | "usa" | "latam" | "africa" | "europe";
 }

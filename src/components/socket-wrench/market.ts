@@ -9,7 +9,7 @@ import type { CountryCode, CurrencyCode } from "@/lib/types";
  *
  * Only countries enabled in the store whose real currency fits the price list.
  * Left out on purpose:
- *  - BF, TG, GA, BJ: not enabled in the store (/api/orders rejects them).
+ *  - FR (EUR): enabled in the store, but no EUR price list has been set yet.
  *  - GN (GNF) and CD (CDF/USD): the CFA-franc prices do not apply to them;
  *    add them here once their own-currency prices are decided.
  */
@@ -336,6 +336,10 @@ const MARKET_DEFS: Record<string, MarketDef> = {
   ML: { currency: "XOF", lang: "fr", prices: FR_XOF },
   CM: { currency: "XAF", lang: "fr", prices: FR_XOF },
   CG: { currency: "XAF", lang: "fr", prices: FR_XOF },
+  GA: { currency: "XAF", lang: "fr", prices: FR_XOF },
+  BF: { currency: "XOF", lang: "fr", prices: FR_XOF },
+  TG: { currency: "XOF", lang: "fr", prices: FR_XOF },
+  BJ: { currency: "XOF", lang: "fr", prices: FR_XOF },
 };
 
 export const DEFAULT_MARKET: MarketKey = "SN";

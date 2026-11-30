@@ -544,6 +544,11 @@ export const CHECKOUT_GEO: Record<CountryCode, GeoDivision[]> = {
   CI: [],
   CD: [],
   CG: [],
+  BF: [],
+  TG: [],
+  GA: [],
+  BJ: [],
+  FR: [],
 };
 
 export function getCheckoutDivisions(country: CountryCode): GeoDivision[] {
