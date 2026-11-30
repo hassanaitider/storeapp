@@ -75,19 +75,19 @@ const FR: Copy = {
     "Démonstration animée de l'organisateur de rangement : avant, fonctions, pliage, empilage et résultat",
   features: [
     {
-      image: "/products/storage-organizer-features-optimized.webp",
-      title: "Tout à portée de main",
-      text: "Des compartiments pensés pour ranger et retrouver vos affaires en un clin d'œil.",
+      image: "/products/storage-organizer-features-fr-optimized.webp",
+      title: "Parois transparentes, tout est visible",
+      text: "Les parois transparentes vous laissent voir son contenu d'un seul coup d'œil, sans rien sortir ni tout ouvrir. Spacieux et protégé de la poussière, il accueille jouets, vêtements, sacs à main, couvertures et livres, avec deux poignées pour le déplacer facilement.",
     },
     {
-      image: "/products/storage-organizer-foldable-optimized.webp",
-      title: "Pliable et compact",
-      text: "Il se plie quand vous n'en avez pas besoin et ne prend presque aucune place.",
+      image: "/products/storage-organizer-foldable-fr-optimized.webp",
+      title: "Pliable, il se glisse sous le lit",
+      text: "Quand vous ne l'utilisez pas, il se plie à plat et ne garde presque aucune épaisseur. Il se range ainsi très facilement sous un lit, derrière une porte ou dans un placard, sans encombrer votre chambre.",
     },
     {
       image: "/products/storage-organizer-stack-optimized.webp",
-      title: "Empilable",
-      text: "Superposez plusieurs unités pour gagner de la place sans perdre en accessibilité.",
+      title: "Solide, avec poignées et fermeture zippée",
+      text: "La fermeture zippée garde serviettes, linge et produits de toilette bien protégés, et les deux poignées renforcées facilitent le transport. Vous le posez dans la salle de bain, le salon ou la chambre pour garder chaque pièce propre et ordonnée.",
     },
   ],
   orderTitle: "Livraison rapide · Paiement à la livraison",
@@ -124,18 +124,18 @@ const EN: Copy = {
   features: [
     {
       image: "/products/storage-organizer-features-optimized.webp",
-      title: "Everything within reach",
-      text: "Clear sides and roomy compartments help you find what you need in seconds.",
+      title: "Clear sides, everything visible",
+      text: "The transparent sides let you see what's inside at a glance, with nothing to unpack or search through. Roomy and dustproof, it holds toys, clothes, handbags, blankets and books, with two handles to carry it easily.",
     },
     {
       image: "/products/storage-organizer-foldable-optimized.webp",
-      title: "Folds flat when you're done",
-      text: "No use for it today? Fold it flat and slide it away, it barely takes up any room.",
+      title: "Folds flat, slides under the bed",
+      text: "When you're not using it, it folds flat and keeps almost no thickness. That makes it easy to store under a bed, behind a door or in a wardrobe without cluttering your room.",
     },
     {
       image: "/products/storage-organizer-stack-optimized.webp",
-      title: "Stack it, save space",
-      text: "Pile several units up to free your floor and still reach every item easily.",
+      title: "Sturdy, with handles and a zip",
+      text: "The zip closure keeps towels, linen and toiletries protected, and the two reinforced handles make it easy to carry. Place it in the bathroom, living room or bedroom to keep every space tidy.",
     },
   ],
   orderTitle: "Fast delivery · Pay on delivery",
@@ -172,18 +172,18 @@ const SW: Copy = {
   features: [
     {
       image: "/products/storage-organizer-features-optimized.webp",
-      title: "Kila kitu karibu nawe",
-      text: "Pande wazi na vyumba vikubwa vinakusaidia kupata unachohitaji ndani ya sekunde.",
+      title: "Pande wazi, kila kitu kinaonekana",
+      text: "Pande zake wazi zinakuwezesha kuona kilichomo kwa mtazamo mmoja, bila kutoa chochote wala kutafuta. Una nafasi kubwa na unazuia vumbi, unahifadhi vinyago, nguo, mikoba, blanketi na vitabu, na una vishikio viwili vya kubebea.",
     },
     {
       image: "/products/storage-organizer-foldable-optimized.webp",
-      title: "Unakunjika ukimaliza",
-      text: "Huuhitaji leo? Ukunje na uuweke pembeni, hauchukui nafasi kabisa.",
+      title: "Unakunjika, unaingia chini ya kitanda",
+      text: "Usipoutumia, unakunjika na kuwa bapa karibu bila unene. Hivyo ni rahisi kuuhifadhi chini ya kitanda, nyuma ya mlango au kabatini bila kujaza chumba chako.",
     },
     {
       image: "/products/storage-organizer-stack-optimized.webp",
-      title: "Panga juu ya mwingine, pata nafasi",
-      text: "Weka vipande kadhaa juu ya kingine ili kupata nafasi ya sakafu na bado ufikie kila kitu kwa urahisi.",
+      title: "Imara, ina vishikio na zipu",
+      text: "Zipu inalinda taulo, nguo na vifaa vya usafi, na vishikio viwili vilivyoimarishwa vinarahisisha kubeba. Uweke bafuni, sebuleni au chumbani ili kila nafasi ibaki safi na nadhifu.",
     },
   ],
   orderTitle: "Uwasilishaji wa haraka · Lipa ukipokea",
@@ -208,6 +208,13 @@ const SW: Copy = {
  * Swahili-speaking regional group. Same language for every member; the
  * country decides currency, prices and phone validation.
  */
+/** Photos with French text for the French-speaking markets (others keep the original). */
+export function localizedImage(src: string, locale: PageLocale): string {
+  return locale === "fr"
+    ? src.replace(/storage-organizer-(after|before|features|foldable|dimensions)-optimized.webp/, "storage-organizer-$1-fr-optimized.webp")
+    : src;
+}
+
 export const SWAHILI_GROUP: MarketKey[] = ["KE_SW", "TZ_SW"];
 
 export const MARKETS: Record<MarketKey, Market> = {

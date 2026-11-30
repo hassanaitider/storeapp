@@ -6,6 +6,7 @@ import { StickyCta } from "@/components/test-organizer/StickyCta";
 import {
   MARKETS,
   formatMoney,
+  localizedImage,
   resolveMarket,
 } from "@/components/test-organizer/market";
 
@@ -34,7 +35,7 @@ export default async function TestOrganizerPage({
       <section aria-labelledby="to-title">
         <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-2xl bg-white md:max-w-md">
           <Image
-            src="/products/storage-organizer-after-optimized.webp"
+            src={localizedImage("/products/storage-organizer-after-optimized.webp", market.locale)}
             alt={copy.imageAlt}
             fill
             priority
@@ -65,11 +66,11 @@ export default async function TestOrganizerPage({
         <div className="grid grid-cols-2 gap-2">
           {[
             {
-              src: "/products/storage-organizer-before-optimized.webp",
+              src: localizedImage("/products/storage-organizer-before-optimized.webp", market.locale),
               label: copy.before,
             },
             {
-              src: "/products/storage-organizer-after-optimized.webp",
+              src: localizedImage("/products/storage-organizer-after-optimized.webp", market.locale),
               label: copy.after,
             },
           ].map((item) => (
@@ -93,12 +94,15 @@ export default async function TestOrganizerPage({
 
       {/* 3. Product explanation: animated demo */}
       <section className="mt-10" aria-labelledby="to-demo-title">
-        <h2 id="to-demo-title" className="text-xl font-bold text-[var(--fg)]">
+        <h2
+          id="to-demo-title"
+          className="text-center text-xl font-bold text-[var(--fg)]"
+        >
           {copy.demoTitle}
         </h2>
-        <div className="relative mx-auto mt-3 aspect-square w-full overflow-hidden rounded-xl bg-white md:max-w-sm">
+        <div className="relative mx-auto mt-3 aspect-square w-full max-w-sm overflow-hidden rounded-xl bg-white">
           <Image
-            src="/products/organizer-demo.gif"
+            src={market.locale === "fr" ? "/products/organizer-demo-fr.gif" : "/products/organizer-demo.gif"}
             alt={copy.demoAlt}
             fill
             unoptimized

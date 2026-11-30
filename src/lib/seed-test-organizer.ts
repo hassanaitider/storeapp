@@ -13,13 +13,13 @@ const MARKETS: CountryCode[] = ["SN", "BF", "TG", "GA", "BJ"];
 
 // Same photos as the existing storage organizer, plus the animated preview.
 const IMAGES = [
-  "/products/storage-organizer-after-optimized.webp",
-  "/products/storage-organizer-before-optimized.webp",
-  "/products/storage-organizer-features-optimized.webp",
-  "/products/storage-organizer-foldable-optimized.webp",
+  "/products/storage-organizer-after-fr-optimized.webp",
+  "/products/storage-organizer-before-fr-optimized.webp",
+  "/products/storage-organizer-features-fr-optimized.webp",
+  "/products/storage-organizer-foldable-fr-optimized.webp",
   "/products/storage-organizer-stack-optimized.webp",
-  "/products/storage-organizer-dimensions-optimized.webp",
-  "/products/organizer-demo.gif",
+  "/products/storage-organizer-dimensions-fr-optimized.webp",
+  "/products/organizer-demo-fr.gif",
 ];
 
 function productFor(country: CountryCode): Product {
@@ -53,6 +53,80 @@ function productFor(country: CountryCode): Product {
       "Se plie à plat quand il ne sert pas",
       "Paiement à la livraison",
     ],
+    landing: {
+      headlineAr: "منظم تخزين شفاف قابل للطي",
+      headlineEn: "Clear foldable storage organizer",
+      headlineFr: "Organisateur de rangement transparent et pliable",
+      introAr: "منظم شفاف يرتب خزانتك ويوفر المساحة.",
+      introEn: "A clear organizer that tidies your wardrobe and saves space.",
+      introFr:
+        "Un organisateur transparent qui range vos vêtements, jouets et accessoires, et se plie à plat dès que vous n'en avez plus besoin.",
+      sections: [
+        {
+          image: "/products/storage-organizer-after-fr-optimized.webp",
+          titleAr: "رتّب خزانتك",
+          titleEn: "A tidy wardrobe, stacked up",
+          titleFr: "Une garde-robe ordonnée, rangée en hauteur",
+          bodyAr: "كدّس عدة منظمات فوق بعضها لتوفير المساحة.",
+          bodyEn:
+            "Stack several organizers to save space. Every item stays visible.",
+          bodyFr:
+            "Empilez plusieurs organisateurs les uns sur les autres pour libérer de la place dans votre placard. Chaque pile reste lisible : les vêtements pliés se voient à travers les parois, sans avoir à tout défaire pour retrouver une pièce.",
+        },
+        {
+          image: "/products/storage-organizer-features-fr-optimized.webp",
+          titleAr: "جدران شفافة، كل شيء ظاهر",
+          titleEn: "Clear sides, everything visible",
+          titleFr: "Parois transparentes, tout est visible",
+          bodyAr: "الجدران الشفافة تتيح رؤية المحتوى بنظرة واحدة.",
+          bodyEn:
+            "The transparent sides show the contents at a glance. Dustproof, roomy, with two handles.",
+          bodyFr:
+            "Les parois transparentes vous permettent de voir le contenu d'un seul coup d'œil, sans rien sortir ni tout ouvrir. Spacieux et protégé de la poussière, il accueille jouets, vêtements, sacs à main, couvertures et livres, avec deux poignées pour le déplacer facilement.",
+        },
+        {
+          image: "/products/storage-organizer-foldable-fr-optimized.webp",
+          titleAr: "قابل للطي، يدخل تحت السرير",
+          titleEn: "Folds flat, slides under the bed",
+          titleFr: "Pliable, il se glisse sous le lit",
+          bodyAr: "عند عدم الاستعمال يُطوى ويُخزَّن تحت السرير بسهولة.",
+          bodyEn:
+            "When not in use it folds flat and stores easily under a bed, behind a door or in a wardrobe.",
+          bodyFr:
+            "Quand vous ne l'utilisez pas, il se plie à plat et ne garde presque aucune épaisseur. Il se range ainsi très facilement sous un lit, derrière une porte ou dans un placard, sans encombrer votre chambre.",
+        },
+        {
+          image: "/products/storage-organizer-stack-optimized.webp",
+          titleAr: "متين، بمقابض وسحاب",
+          titleEn: "Sturdy, with handles and a zip",
+          titleFr: "Solide, avec poignées et fermeture zippée",
+          bodyAr: "السحاب يحمي المناشف والأغراض والمقابض تسهّل الحمل.",
+          bodyEn:
+            "The zip protects towels and toiletries and the handles make it easy to carry.",
+          bodyFr:
+            "La fermeture zippée garde serviettes, linge et produits de toilette bien protégés, et les deux poignées renforcées facilitent le transport. Posez-le dans la salle de bain, le salon ou la chambre pour garder chaque pièce propre et ordonnée.",
+        },
+        {
+          image: "/products/storage-organizer-dimensions-fr-optimized.webp",
+          titleAr: "مقاسات عملية",
+          titleEn: "Practical dimensions",
+          titleFr: "Des dimensions pratiques : 38 × 24 × 32 cm",
+          bodyAr: "38 × 24 × 32 سم، مناسب للألعاب والملابس.",
+          bodyEn: "38 × 24 × 32 cm, big enough for toys and clothes.",
+          bodyFr:
+            "Avec ses 38 cm de long, 24 cm de large et 32 cm de haut, il est assez grand pour contenir toute une collection de peluches ou une pile de vêtements. Sa forme rectangulaire s'adapte parfaitement aux étagères et aux coins de pièce.",
+        },
+      ],
+      benefitsAr: [],
+      benefitsEn: [],
+      benefitsFr: [
+        "Parois transparentes : le contenu se voit d'un coup d'œil",
+        "Pliable à plat, rangement facile sous un lit",
+        "Fermeture zippée et deux poignées renforcées",
+        "Paiement à la livraison",
+      ],
+      faq: [],
+    },
     priceUSD: Math.round((TEST_ORGANIZER_PRICE_XOF / XOF_PER_USD) * 100) / 100,
     marketPrices: { [country]: TEST_ORGANIZER_PRICE_XOF },
     availableIn: [country],
