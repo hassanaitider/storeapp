@@ -1,3 +1,5 @@
+import { ENGLISH_PIXEL_ID } from "@/lib/meta-pixels";
+
 /** Public Meta Pixel ID — أبو يحيى only (9644…). Never use 1751… (محمد). */
 export const META_PIXEL_ID =
   process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() ||
@@ -39,6 +41,13 @@ export function getCapiTarget(pixelId?: string | null): CapiTarget | null {
   const id = pixelId?.trim() || getFbPixelId();
   if (id === ARAB_CAPI_PIXEL_ID) {
     const token = process.env.FB_CAPI_TOKEN_ARAB?.trim();
+    return token ? { pixelId: id, accessToken: token } : null;
+  }
+  if (id === ENGLISH_PIXEL_ID) {
+    const token = process.env.FB_CAPI_TOKEN_ENGLISH?.trim();
+    if (!token) {
+      console.warn("English pixel CAPI skipped: FB_CAPI_TOKEN_ENGLISH is not configured");
+    }
     return token ? { pixelId: id, accessToken: token } : null;
   }
   if (id !== getFbPixelId()) return null;

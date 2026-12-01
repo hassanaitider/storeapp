@@ -6,7 +6,6 @@ import { SCREWDRIVER_PRODUCTS } from "./seed-screwdriver";
 import { BABY_CHAIR_PRODUCTS } from "./seed-baby-chair";
 import { BRUSH_CLEANER_PRODUCTS } from "./seed-brush-cleaner";
 import { MAKEUP_ORGANIZER_PRODUCTS } from "./seed-makeup-organizer";
-import { TEST_ORGANIZER_PRODUCTS } from "./seed-test-organizer";
 import { HAND_NECK_MASSAGER_PRODUCTS } from "./seed-hand-neck-massager";
 import { SPICE_RACK_PRODUCTS } from "./seed-spice-rack";
 import { INSULIN_COOLER_PRODUCTS } from "./seed-insulin-cooler";
@@ -24,7 +23,10 @@ import {
   UNIVERSAL_MARKET_PRODUCTS,
 } from "./seed-universal-products";
 import { SNAP_PROSTATE_SLUG } from "./product-slugs";
+import { SAFEGUARD_ALARM_PRODUCTS } from "./seed-safeguard-alarm";
 import { STORAGE_ORGANIZER_PRODUCTS } from "./seed-storage-organizer";
+import { TEST_ORGANIZER_PRODUCTS } from "./seed-test-organizer";
+import { ELECTRIC_VEGETABLE_CHOPPER_PRODUCTS } from "./seed-electric-vegetable-chopper";
 
 /** Consistent per-market category art: country flag only (no product lifestyle) */
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -3466,7 +3468,9 @@ ${COD_EN}
   ...WATCH_GIFT_SET_PRODUCTS,
   ...SLING_BAG_PRODUCTS,
   ...UNIVERSAL_MARKET_PRODUCTS,
+  ...SAFEGUARD_ALARM_PRODUCTS,
   ...STORAGE_ORGANIZER_PRODUCTS,
+  ...ELECTRIC_VEGETABLE_CHOPPER_PRODUCTS,
   ...TEST_ORGANIZER_PRODUCTS,
 ];
 

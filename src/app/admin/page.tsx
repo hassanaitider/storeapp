@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Gift,
   Globe,
+  BarChart3,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { useT } from "@/hooks/useT";
@@ -61,6 +62,7 @@ type Tab =
   | "categories"
   | "products"
   | "orders"
+  | "product-stats"
   | "currencies"
   | "upsell"
   | "markets";
@@ -73,6 +75,7 @@ const TABS: Tab[] = [
   "upsell",
   "currencies",
   "orders",
+  "product-stats",
 ];
 
 function parseTab(raw: string | null): Tab {
@@ -118,6 +121,12 @@ function AdminDashboard() {
   } = useStore();
 
   const [flash, setFlash] = useState("");
+  const [productAnalytics, setProductAnalytics] = useState<{
+    views: Record<string, number>;
+    orders: Record<string, number>;
+  } | null>(null);
+  const [productAnalyticsLoading, setProductAnalyticsLoading] = useState(false);
+  const [productAnalyticsError, setProductAnalyticsError] = useState(false);
   const [rateDraft, setRateDraft] = useState<Record<string, string>>({});
   const [qtyOffersDraft, setQtyOffersDraft] = useState<
     Record<string, ProductQtyOffer[]>
@@ -220,6 +229,38 @@ function AdminDashboard() {
         if (!cancelled && Array.isArray(data?.orders)) setServerOrders(data.orders);
       })
       .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== "product-stats") return;
+    let cancelled = false;
+    setProductAnalyticsLoading(true);
+    setProductAnalyticsError(false);
+    fetch("/api/product-analytics", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Analytics request failed: ${res.status}`);
+        return res.json();
+      })
+      .then((data: {
+        ok?: boolean;
+        views?: Record<string, number>;
+        orders?: Record<string, number>;
+      }) => {
+        if (!data.ok || !data.views || !data.orders) {
+          throw new Error("Invalid product analytics response");
+        }
+        if (!cancelled) setProductAnalytics({ views: data.views, orders: data.orders });
+      })
+      .catch((err) => {
+        console.error("product analytics load failed", err);
+        if (!cancelled) setProductAnalyticsError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setProductAnalyticsLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -351,6 +392,11 @@ function AdminDashboard() {
 
   const nav: { id: Tab; label: string; icon: typeof Tags }[] = [
     { id: "overview", label: t.admin.dashboard, icon: LayoutDashboard },
+    {
+      id: "product-stats",
+      label: locale === "ar" ? "إحصائيات المنتجات" : locale === "es" ? "Estadísticas" : "Product stats",
+      icon: BarChart3,
+    },
     { id: "markets", label: t.admin.markets, icon: Globe },
     { id: "categories", label: t.admin.categories, icon: Tags },
     { id: "products", label: t.admin.products, icon: Package },
@@ -545,6 +591,12 @@ function AdminDashboard() {
               ))}
               <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-3">
                 <A
+                  href="/admin?tab=product-stats"
+                  className="rounded-xl bg-brand-700 px-4 py-3 text-sm font-bold text-white"
+                >
+                  {locale === "ar" ? "إحصائيات المنتجات" : locale === "es" ? "Estadísticas de productos" : "Product stats"}
+                </A>
+                <A
                   href="/admin?tab=markets"
                   className="rounded-xl bg-brand-700 px-4 py-3 text-sm font-bold text-white"
                 >
@@ -651,6 +703,75 @@ function AdminDashboard() {
                 </p>
               </div>
             </div>
+          )}
+
+          {tab === "product-stats" && (
+            <section className="rounded-2xl border border-sand-200 bg-white p-5 sm:p-6">
+              <div className="mb-5">
+                <h2 className="text-xl font-bold text-ink-900">
+                  {locale === "ar" ? "إحصائيات كل منتج" : locale === "es" ? "Estadísticas por producto" : "Product performance"}
+                </h2>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  {locale === "ar"
+                    ? "الزيارات الفريدة في كل جلسة، والطلبات اللي تسجلات بنجاح."
+                    : locale === "es"
+                      ? "Visitas únicas por sesión y pedidos guardados correctamente."
+                      : "Unique visits per session and successfully saved orders."}
+                </p>
+              </div>
+              {productAnalyticsLoading ? (
+                <p className="py-10 text-center text-sm text-[var(--muted)]">
+                  {locale === "ar" ? "جاري تحميل الإحصائيات..." : locale === "es" ? "Cargando estadísticas..." : "Loading statistics..."}
+                </p>
+              ) : productAnalyticsError ? (
+                <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {locale === "ar" ? "تعذر تحميل الإحصائيات. عاود المحاولة." : locale === "es" ? "No se pudieron cargar las estadísticas." : "Could not load product statistics. Please try again."}
+                </p>
+              ) : !productAnalytics ? (
+                <p className="py-10 text-center text-sm text-[var(--muted)]">
+                  {locale === "ar" ? "ما كايناش إحصائيات متاحة." : locale === "es" ? "No hay estadísticas disponibles." : "No statistics available."}
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-start text-sm">
+                    <thead>
+                      <tr className="border-b border-sand-200 text-[var(--muted)]">
+                        <th className="px-3 py-3 font-semibold">{t.admin.products}</th>
+                        <th className="px-3 py-3 text-end font-semibold">{locale === "ar" ? "الزيارات" : locale === "es" ? "Visitas" : "Visits"}</th>
+                        <th className="px-3 py-3 text-end font-semibold">{t.admin.orders}</th>
+                        <th className="px-3 py-3 text-end font-semibold">{locale === "ar" ? "نسبة الطلبات" : locale === "es" ? "Conversión" : "Conversion"}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...products]
+                        .sort((a, b) =>
+                          (productAnalytics.views[b.id] ?? 0) - (productAnalytics.views[a.id] ?? 0) ||
+                          a.nameEn.localeCompare(b.nameEn)
+                        )
+                        .map((product) => {
+                          const views = productAnalytics.views[product.id] ?? 0;
+                          const orderCount = productAnalytics.orders[product.id] ?? 0;
+                          const conversion = views ? (orderCount / views) * 100 : 0;
+                          const name =
+                            locale === "ar"
+                              ? product.nameAr
+                              : locale === "es"
+                                ? product.nameEs || product.nameEn
+                                : product.nameEn;
+                          return (
+                            <tr key={product.id} className="border-b border-sand-100 last:border-0">
+                              <td className="px-3 py-3 font-medium text-ink-900">{name}</td>
+                              <td className="px-3 py-3 text-end tabular-nums">{views}</td>
+                              <td className="px-3 py-3 text-end tabular-nums">{orderCount}</td>
+                              <td className="px-3 py-3 text-end tabular-nums">{conversion.toFixed(1)}%</td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           )}
 
           {tab === "markets" && (

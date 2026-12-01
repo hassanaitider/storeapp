@@ -1,11 +1,11 @@
 # Smart Shop — www.cargolf.net
 
-متجر إلكتروني احترافي ثنائي اللغة (العربية / الإنجليزية) على النطاق **https://www.cargolf.net**
+متجر إلكتروني احترافي بثلاث لغات (العربية / الإنجليزية / الإسبانية) على النطاق **https://www.cargolf.net**
 
 ## المميزات
 
-- لغتان: العربية (RTL) والإنجليزية
-- عملات: SAR, AED, KWD, BHD, OMR, QAR, MAD, USD
+- اللغات: العربية (RTL)، الإنجليزية (كينيا، أوغندا، تنزانيا، زامبيا، والكاميرون)، والإسبانية
+- عملات محلية للأسواق الأفريقية الجديدة: KES, UGX, TZS, ZMW, XAF
 - الدفع عند الاستلام · توصيل مجاني · استرداد 30 يومًا
 - صفحة منتج + هبوط + لوحة تحكم
 
@@ -39,3 +39,13 @@ NEXT_PUBLIC_SITE_URL=https://www.cargolf.net
 ```
 
 لوحة التحكم بعد النشر: https://www.cargolf.net/admin
+
+## Meta Pixel
+
+The English-market pixel is enabled for Kenya, Uganda, Tanzania, Zambia, and Cameroon
+alongside pixel `2098415630739868`. Pixel `964436486676478` is excluded from those five
+markets and remains active elsewhere. To send server-side Conversions API events to the English pixel,
+configure `FB_CAPI_TOKEN_ENGLISH` in Vercel with the pixel's access token. Without
+that token, browser pixel events still work, but server events for that pixel are skipped.
+Successfully saved COD orders send both `Lead` and `Purchase` events through the browser pixel and,
+where a pixel's CAPI token is configured, the Conversions API, using matching event IDs for deduplication.

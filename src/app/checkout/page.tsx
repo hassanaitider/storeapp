@@ -6,7 +6,7 @@ import { HandCoins, CheckCircle2 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { useT } from "@/hooks/useT";
 import { formatPrice } from "@/lib/currency";
-import { digitsOnly, getCheckoutSchema } from "@/lib/checkout-schema";
+import { isValidCheckoutPhone } from "@/lib/checkout-phone";
 import { trackInitiateCheckout, trackPurchase } from "@/lib/meta-pixel";
 import type { Locale, Order } from "@/lib/types";
 
@@ -62,9 +62,7 @@ export default function CheckoutPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const schema = getCheckoutSchema(country);
-    const phoneLength = digitsOnly(form.phone).length;
-    if (phoneLength < schema.phoneMin || phoneLength > schema.phoneMax) {
+    if (!isValidCheckoutPhone(form.phone, country)) {
       setPhoneError(true);
       return;
     }

@@ -6,19 +6,19 @@ import { useStore } from "@/context/StoreContext";
 import { ensureFbClickId, trackBoth } from "@/lib/fb";
 import { pixelIdsForCountry, setActivePixelCountry } from "@/lib/meta-pixels";
 
-function MetaPixelSpaPageView() {
+function MetaPixelSpaPageView({ country }: { country: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
     ensureFbClickId();
     trackBoth("PageView");
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, country]);
 
   return null;
 }
 
-/** Meta Pixel — every event fires on both pixels (Arab + LATAM). */
+/** Route page views to the pixels configured for the current market. */
 export function MetaPixel() {
   const { country } = useStore();
   // Set during render so child/page effects (PageView, ViewContent) already see the market.
@@ -45,7 +45,7 @@ export function MetaPixel() {
         ))}
       </noscript>
       <Suspense fallback={null}>
-        <MetaPixelSpaPageView />
+        <MetaPixelSpaPageView country={country} />
       </Suspense>
     </>
   );

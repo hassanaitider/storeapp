@@ -1,3 +1,5 @@
+import { currencyForCountry } from "./countries";
+import { DEFAULT_CURRENCY_RATES } from "./currency";
 import { ORGANIZER_REVIEWS } from "./organizer-reviews";
 import type { CountryCode, Product, ProductQtyOffer } from "./types";
 
@@ -66,9 +68,10 @@ function bundleOffers(country: CountryCode, unit?: number): ProductQtyOffer[] {
     ...(unit
       ? {
           marketPrices: {
-            [country]: Math.round(
-              unit * tier.quantity * (1 - tier.discountPercent / 100)
-            ),
+            [country]:
+              Math.round(
+                unit * tier.quantity * (1 - tier.discountPercent / 100) * 100
+              ) / 100,
           },
         }
       : {}),
@@ -94,7 +97,12 @@ const IMAGES = [
 
 function productFor(country: CountryCode): Product {
   const suffix = country.toLowerCase();
-  const ownUnit = UNIT_PRICE_LOCAL[country];
+  const rawUnit = UNIT_PRICE_LOCAL[country];
+  // The DR Congo price list is in CDF; if the market is priced in USD, convert it.
+  const ownUnit =
+    rawUnit && country === "CD" && currencyForCountry("CD") === "USD"
+      ? Math.round((rawUnit / DEFAULT_CURRENCY_RATES.CDF) * 100) / 100
+      : rawUnit;
   const unit = CFA_PRICE_MARKETS.includes(country)
     ? CFA_UNIT_PRICE
     : ownUnit;

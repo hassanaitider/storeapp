@@ -5,6 +5,7 @@ import {
   trackViewContent as fbViewContent,
   trackAddToCart as fbAddToCart,
   trackInitiateCheckout as fbInitiateCheckout,
+  trackLead as fbLead,
   trackPurchase as fbPurchase,
   type TrackBothUserData,
 } from "@/lib/fb";
@@ -120,4 +121,10 @@ export function trackPurchase(
     },
     userData
   );
+}
+
+/** Standard Lead — sent only after the order is saved */
+export function trackLead(orderId: string, userData?: TrackBothUserData) {
+  if (!isMetaPixelConfigured()) return "";
+  return fbLead(orderId, userData);
 }

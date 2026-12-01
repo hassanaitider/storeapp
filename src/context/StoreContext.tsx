@@ -32,7 +32,7 @@ import {
   usesLatamThreeQtyPacks,
 } from "@/lib/countries";
 import { isDurableMediaUrl } from "@/lib/media-url";
-import { digitsOnly } from "@/lib/checkout-schema";
+import { isValidCheckoutPhone } from "@/lib/checkout-phone";
 import {
   DEFAULT_CURRENCY_RATES,
   convertFromUSD,
@@ -54,6 +54,7 @@ import {
 } from "@/lib/qty-upsell";
 import {
   trackAddToCart,
+  trackLead,
   trackPurchase,
 } from "@/lib/meta-pixel";
 import { flushPendingOrders, uploadOrder } from "@/lib/order-upload";
@@ -217,16 +218,23 @@ function mergeLanding(
     ...seed,
     ...stored,
     headlineEs: stored.headlineEs || seed.headlineEs,
+    headlineFr: stored.headlineFr || seed.headlineFr,
     introEs: stored.introEs || seed.introEs,
+    introFr: stored.introFr || seed.introFr,
     benefitsEs: stored.benefitsEs?.length
       ? stored.benefitsEs
       : seed.benefitsEs,
+    benefitsFr: stored.benefitsFr?.length
+      ? stored.benefitsFr
+      : seed.benefitsFr,
     sections: stored.sections.map((section, i) => {
       const rawImage = section.image || seed.sections[i]?.image;
       return {
         ...section,
         titleEs: section.titleEs || seed.sections[i]?.titleEs,
+        titleFr: section.titleFr || seed.sections[i]?.titleFr,
         bodyEs: section.bodyEs || seed.sections[i]?.bodyEs,
+        bodyFr: section.bodyFr || seed.sections[i]?.bodyFr,
         ...(rawImage
           ? { image: toWebpStaticUrl(rawImage) || rawImage }
           : {}),
@@ -235,7 +243,9 @@ function mergeLanding(
     faq: stored.faq.map((item, i) => ({
       ...item,
       questionEs: item.questionEs || seed.faq[i]?.questionEs,
+      questionFr: item.questionFr || seed.faq[i]?.questionFr,
       answerEs: item.answerEs || seed.faq[i]?.answerEs,
+      answerFr: item.answerFr || seed.faq[i]?.answerFr,
     })),
   };
 }
@@ -284,11 +294,14 @@ const SEED_CONTENT_ID_LIST = new Set([
   "prod-watch-gift-set-ma",
   "prod-sling-bag-ma",
   "prod-snap-prostate-tn",
+  "prod-electric-vegetable-chopper-ma",
 ]);
 
 const SEED_CONTENT_IDS = {
   has: (id: string) =>
     SEED_CONTENT_ID_LIST.has(id) ||
+    /^prod-electric-vegetable-chopper-    (ma|ke|ug|tz|zm|cm|sn|ml|gn|ci|cd|cg|gh|ss)$/i.test(id) ||
+        /^prod-safeguard-alarm-(ke|ug|tz|zm|cm|gh|ss)$/i.test(id) ||
     /^prod-chair-cover-[a-z]{2}$/i.test(id) ||
     /^prod-screwdriver-(ly|lb)$/i.test(id),
 };
@@ -340,12 +353,16 @@ function mergeProductsWithSeed(stored: Product[] | undefined): Product[] {
         // Prefer admin / stored edits; seed only fills gaps
         nameAr: p.nameAr?.trim() ? p.nameAr : seed.nameAr,
         nameEn: p.nameEn?.trim() ? p.nameEn : seed.nameEn,
+        nameFr: p.nameFr?.trim() ? p.nameFr : seed.nameFr,
         descriptionAr: p.descriptionAr?.trim()
           ? p.descriptionAr
           : seed.descriptionAr,
         descriptionEn: p.descriptionEn?.trim()
           ? p.descriptionEn
           : seed.descriptionEn,
+        descriptionFr: p.descriptionFr?.trim()
+          ? p.descriptionFr
+          : seed.descriptionFr,
         nameEs: p.nameEs?.trim() ? p.nameEs : seed.nameEs,
         descriptionEs: p.descriptionEs?.trim()
           ? p.descriptionEs
@@ -353,6 +370,7 @@ function mergeProductsWithSeed(stored: Product[] | undefined): Product[] {
         detailsAr: p.detailsAr?.length ? p.detailsAr : seed.detailsAr,
         detailsEn: p.detailsEn?.length ? p.detailsEn : seed.detailsEn,
         detailsEs: p.detailsEs?.length ? p.detailsEs : seed.detailsEs,
+        detailsFr: p.detailsFr?.length ? p.detailsFr : seed.detailsFr,
         landing: mergeLanding(seed.landing, p.landing),
         images: mergeProductImages(seed, p),
         colors: seed.colors?.length ? [...seed.colors] : p.colors?.length ? [...p.colors] : [],
@@ -402,11 +420,30 @@ function mergeProductsWithSeed(stored: Product[] | undefined): Product[] {
       if (SEED_CONTENT_IDS.has(seed.id)) {
         return {
           ...base,
+          ...(seed.id.startsWith("prod-electric-vegetable-chopper-")
+            ? {
+                nameAr: seed.nameAr,
+                nameEn: seed.nameEn,
+                nameFr: seed.nameFr,
+                descriptionAr: seed.descriptionAr,
+                descriptionEn: seed.descriptionEn,
+                descriptionFr: seed.descriptionFr,
+                detailsAr: [...seed.detailsAr],
+                detailsEn: [...seed.detailsEn],
+                detailsFr: seed.detailsFr ? [...seed.detailsFr] : undefined,
+              }
+            : {}),
           priceUSD: seed.priceUSD,
           compareAtUSD: seed.compareAtUSD,
           marketPrices: { ...(seed.marketPrices ?? {}) },
           marketComparePrices: { ...(seed.marketComparePrices ?? {}) },
           qtyOffers: seed.qtyOffers,
+          qtyOfferTitleAr: seed.qtyOfferTitleAr,
+          qtyOfferTitleEn: seed.qtyOfferTitleEn,
+          qtyOfferTitleFr: seed.qtyOfferTitleFr,
+          qtyOfferHintAr: seed.qtyOfferHintAr,
+          qtyOfferHintEn: seed.qtyOfferHintEn,
+          qtyOfferHintFr: seed.qtyOfferHintFr,
           landing: seed.landing,
           images: [...(seed.images ?? [])],
           coverImage: seed.coverImage,
@@ -1632,7 +1669,7 @@ export function StoreProvider({
   // Shoppers get no language/currency picker, so an old manual choice must not stick.
   const shopperLock = geoLock !== null;
   const displayCurrency =
-    effectiveView && (shopperLock || !state.currencyManual)
+    effectiveView
       ? currencyForCountry(effectiveView)
       : state.currency;
   const chosenLocale =
@@ -1680,29 +1717,29 @@ export function StoreProvider({
     return state.cart.reduce((sum, item) => {
       const product = state.products.find((p) => p.id === item.productId);
       if (!product) return sum;
-      return sum + cartItemLineUSD(product, state.country, item);
+      return sum + cartItemLineUSD(product, displayCountry, item);
     }, 0);
-  }, [state.cart, state.products, state.country]);
+  }, [state.cart, state.products, displayCountry]);
 
   const placeOrder = useCallback(
     (customer: Order["customer"], itemsOverride?: CartItem[]) => {
       const current = stateRef.current;
-      if (current.country === "MA" && digitsOnly(customer.phone).length !== 10) {
+      if (!isValidCheckoutPhone(customer.phone, displayCountry)) {
         return null;
       }
       const items = itemsOverride ?? [...current.cart];
       const totalUSD = items.reduce((sum, item) => {
         const product = current.products.find((p) => p.id === item.productId);
         if (!product) return sum;
-        return sum + cartItemLineUSD(product, current.country, item);
+        return sum + cartItemLineUSD(product, displayCountry, item);
       }, 0);
       const order: Order = {
         id: uid("ord"),
         items,
         customer,
-        country: current.country,
-        currency: current.currency,
-        locale: current.locale,
+        country: displayCountry,
+        currency: displayCurrency,
+        locale: displayLocale,
         paymentMethod: "cod",
         totalUSD,
         createdAt: new Date().toISOString(),
@@ -1717,7 +1754,7 @@ export function StoreProvider({
       const contents = items.map((item) => {
         const product = current.products.find((p) => p.id === item.productId);
         const unitUSD = product
-          ? getProductPriceUSD(product, current.country)
+          ? getProductPriceUSD(product, displayCountry)
           : 0;
         return {
           id: item.productId,
@@ -1728,22 +1765,24 @@ export function StoreProvider({
       const purchaseValueUSD = Math.round(totalUSD * 100) / 100;
 
       // Standard: fbq('track', 'Purchase', {value, currency: 'USD'})
+      const metaUserData = {
+        phone: customer.phone,
+        firstName: customer.name?.trim().split(/\s+/)[0],
+        lastName: customer.name?.trim().split(/\s+/).slice(1).join(" ") || undefined,
+        city: customer.city,
+        country: displayCountry,
+        externalId: order.id,
+      };
       trackPurchase({
         orderId: order.id,
         value: purchaseValueUSD,
         currency: "USD",
         contents,
-      }, {
-        phone: customer.phone,
-        firstName: customer.name?.trim().split(/\s+/)[0],
-        lastName: customer.name?.trim().split(/\s+/).slice(1).join(" ") || undefined,
-        city: customer.city,
-        country: current.country,
-        externalId: order.id,
-      });
+      }, metaUserData);
+      trackLead(order.id, metaUserData);
       return order;
     },
-    [commit]
+    [commit, displayCountry, displayCurrency, displayLocale]
   );
 
   const deleteOrder = useCallback(

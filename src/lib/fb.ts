@@ -107,12 +107,13 @@ export function trackBoth(
   options?: {
     eventId?: string;
     userData?: TrackBothUserData;
+    pixelIds?: string[];
   }
 ): string {
   if (typeof window === "undefined") return "";
 
   const eventId = options?.eventId || genEventId();
-  const pixelIds = getActivePixelIds();
+  const pixelIds = options?.pixelIds ?? getActivePixelIds();
   if (!pixelIds.length) return eventId;
   const { fbp, fbc } = getFbpFbc();
   const params = customData && Object.keys(customData).length > 0 ? customData : undefined;
@@ -196,21 +197,48 @@ export function trackInitiateCheckout(data?: {
 
 const savedOrderIds = new Set<string>();
 const pendingPurchases = new Map<string, () => string>();
+const pendingLeads = new Map<string, () => string>();
+const sentPurchaseIds = new Set<string>();
+const sentLeadIds = new Set<string>();
 
 /** Browser Purchase waits until the order is actually stored. */
 export function markOrderSaved(orderId: string) {
   if (!orderId) return;
   savedOrderIds.add(orderId);
   const send = pendingPurchases.get(orderId);
-  if (!send) return;
-  pendingPurchases.delete(orderId);
-  send();
+  if (send) {
+    pendingPurchases.delete(orderId);
+    send();
+  }
+  const sendLead = pendingLeads.get(orderId);
+  if (sendLead) {
+    pendingLeads.delete(orderId);
+    sendLead();
+  }
 }
 
-/** Server refused the order — do not send a Purchase for it. */
+/** Server refused the order — do not send Lead or Purchase for it. */
 export function dropPendingPurchase(orderId: string) {
   if (!orderId) return;
   pendingPurchases.delete(orderId);
+  pendingLeads.delete(orderId);
+}
+
+/** Browser Lead waits until the order is actually stored. */
+export function trackLead(orderId: string, userData?: TrackBothUserData) {
+  if (!orderId) return "";
+  const send = () => trackBoth("Lead", undefined, { eventId: orderId, userData });
+  if (sentLeadIds.has(orderId)) return orderId;
+  const sendOnce = () => {
+    if (sentLeadIds.has(orderId)) return orderId;
+    sentLeadIds.add(orderId);
+    return send();
+  };
+  if (savedOrderIds.has(orderId)) return sendOnce();
+  if (!pendingLeads.has(orderId) || userData) {
+    pendingLeads.set(orderId, sendOnce);
+  }
+  return orderId;
 }
 
 export function trackPurchase(data: {
@@ -219,6 +247,7 @@ export function trackPurchase(data: {
   content_ids?: string[];
   order_id?: string;
 }, userData?: TrackBothUserData) {
+  const pixelIds = getActivePixelIds();
   const send = () =>
     trackBoth(
       "Purchase",
@@ -228,13 +257,19 @@ export function trackPurchase(data: {
         ...(data.content_ids ? { content_ids: data.content_ids } : {}),
         ...(data.order_id ? { order_id: data.order_id } : {}),
       },
-      { eventId: data.order_id, userData }
+      { eventId: data.order_id, userData, pixelIds }
     );
 
   const orderId = data.order_id;
   if (!orderId) return send();
-  if (savedOrderIds.has(orderId)) return send();
+  if (sentPurchaseIds.has(orderId)) return orderId;
+  const sendOnce = () => {
+    if (sentPurchaseIds.has(orderId)) return orderId;
+    sentPurchaseIds.add(orderId);
+    return send();
+  };
+  if (savedOrderIds.has(orderId)) return sendOnce();
   // Keep the call that includes customer data (phone) over the thank-you repeat.
-  if (!pendingPurchases.has(orderId) || userData) pendingPurchases.set(orderId, send);
+  if (!pendingPurchases.has(orderId) || userData) pendingPurchases.set(orderId, sendOnce);
   return orderId;
 }

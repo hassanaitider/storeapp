@@ -61,7 +61,7 @@ import {
 } from "@/components/shop/ProductQtyUpsell";
 import { codCheckoutKind } from "@/lib/cod-markets";
 import { cn } from "@/lib/utils";
-import { digitsOnly, getCheckoutSchema } from "@/lib/checkout-schema";
+import { isValidCheckoutPhone } from "@/lib/checkout-phone";
 import type { CountryCode, Locale, Order } from "@/lib/types";
 
 /** Story modules are heavy — load only the matching slug. */
@@ -201,6 +201,8 @@ function ProductPageInner() {
   const [phoneError, setPhoneError] = useState(false);
 
   const viewContentKey = useRef<string | null>(null);
+  const productAnalyticsKey = useRef<string | null>(null);
+  const analyticsProductId = product?.id;
   useEffect(() => {
     if (!product) return;
     const key = product.id;
@@ -215,6 +217,35 @@ function ProductPageInner() {
       currency: "USD",
     });
   }, [product, country]);
+
+  useEffect(() => {
+    if (!analyticsProductId || productAnalyticsKey.current === analyticsProductId) return;
+    productAnalyticsKey.current = analyticsProductId;
+
+    try {
+      const storageKey = "smartshop.product-analytics-session";
+      let sessionId = window.sessionStorage.getItem(storageKey);
+      if (!sessionId) {
+        sessionId = window.crypto.randomUUID();
+        window.sessionStorage.setItem(storageKey, sessionId);
+      }
+
+      void fetch("/api/product-analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: analyticsProductId, sessionId }),
+        keepalive: true,
+      }).then((response) => {
+        if (!response.ok) {
+          console.error("product view tracking request failed", response.status);
+        }
+      }).catch((err) => {
+        console.error("product view tracking request failed", err);
+      });
+    } catch (err) {
+      console.error("product analytics session unavailable", err);
+    }
+  }, [analyticsProductId]);
 
   useEffect(() => {
     if (!product) return;
@@ -235,6 +266,11 @@ function ProductPageInner() {
     () => (product ? getProductQtyOffers(product, country, locale) : []),
     [product, country, locale]
   );
+  const selectedQtyOffer = qtyOffers.find((offer) => offer.quantity === qty);
+  const orderQuantity = selectedQtyOffer?.cartQuantity ?? qty;
+  const quantityLabel = selectedQtyOffer
+    ? pickText(selectedQtyOffer, "label", locale)
+    : "";
   const orderTotalLocal = useMemo(
     () =>
       product ? selectedQtyTotalLocal(product, country, locale, qty) : 0,
@@ -293,17 +329,14 @@ function ProductPageInner() {
   const name = pickText(product, "name", locale);
   const category = categories.find((c) => c.id === product.categoryId);
   const qtyLabel =
-    qty === 1
+    quantityLabel ||
+    (qty === 1
       ? t.upsell.onePiece
       : qty === 2
         ? t.upsell.twoPieces
         : qty === 3
           ? t.upsell.threePieces
-          : pickText(
-              qtyOffers.find((o) => o.quantity === qty),
-              "label",
-              locale
-            ) || `${qty}`;
+          : `${qty}`);
   const discount = productDiscountPercent(product, country);
   const compareLabel = formatProductComparePrice(product, country, locale);
 
@@ -322,9 +355,7 @@ function ProductPageInner() {
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!product.inStock) return;
-    const schema = getCheckoutSchema(country);
-    const phoneLength = digitsOnly(form.phone).length;
-    if (phoneLength < schema.phoneMin || phoneLength > schema.phoneMax) {
+    if (!isValidCheckoutPhone(form.phone, country)) {
       setPhoneError(true);
       return;
     }
@@ -343,6 +374,11 @@ function ProductPageInner() {
     }
     const colorLabel = customColor.trim() || swatchLabel;
     const noteParts = [
+      selectedQtyOffer?.cartQuantity !== undefined
+        ? locale === "ar"
+          ? `الكمية: ${quantityLabel}`
+          : `Quantity: ${quantityLabel}`
+        : "",
       selectedSize
         ? locale === "ar"
           ? `المقاس: ${selectedSize}`
@@ -362,7 +398,13 @@ function ProductPageInner() {
         address: cityOnlyAddress ? form.city.trim() : form.address.trim(),
         notes: noteParts.length ? noteParts.join(" · ") : undefined,
       },
-      [{ productId: product.id, quantity: qty, lineTotalUSD: orderLineUSD }]
+      [
+        {
+          productId: product.id,
+          quantity: orderQuantity,
+          lineTotalUSD: orderLineUSD,
+        },
+      ]
     );
     if (!created) {
       setPhoneError(true);
@@ -380,9 +422,7 @@ function ProductPageInner() {
     notes?: string;
   }) => {
     if (!product.inStock) return;
-    const schema = getCheckoutSchema(country);
-    const phoneLength = digitsOnly(payload.phone).length;
-    if (phoneLength < schema.phoneMin || phoneLength > schema.phoneMax) {
+    if (!isValidCheckoutPhone(payload.phone, country)) {
       setPhoneError(true);
       return;
     }
@@ -396,14 +436,23 @@ function ProductPageInner() {
     const withExtras = {
       ...payload,
       notes:
-        [payload.notes, colorNote, warranty ? warrantyOrderNote(country, qty) : ""]
+        [
+          payload.notes,
+          selectedQtyOffer?.cartQuantity !== undefined
+            ? locale === "ar"
+              ? `الكمية: ${quantityLabel}`
+              : `Quantity: ${quantityLabel}`
+            : "",
+          colorNote,
+          warranty ? warrantyOrderNote(country, qty) : "",
+        ]
           .filter(Boolean)
           .join(" · ") || undefined,
     };
     const created = placeOrder(withExtras, [
       {
         productId: product.id,
-        quantity: qty,
+        quantity: orderQuantity,
         lineTotalUSD: orderLineUSD + (warranty ? WARRANTY_USD_PER_UNIT * qty : 0),
       },
     ]);
@@ -604,8 +653,6 @@ function ProductPageInner() {
           </span>
         </div>
 
-              {colorPicker}
-
         {product.customColorEnabled ? (
           <label className="mt-5 block">
             <span className="product-section-title text-lg sm:text-xl">
@@ -676,6 +723,7 @@ function ProductPageInner() {
             className="mt-5"
           />
         ) : null}
+        {colorPicker}
 
         <form ref={formRef} onSubmit={onSubmit} className="mt-5 space-y-4">
                 <h2 className="product-section-title text-lg">

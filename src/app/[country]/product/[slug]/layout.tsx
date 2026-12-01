@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SEED_PRODUCTS } from "@/lib/seed";
-import { isSpanishMarket, isStoreMarket } from "@/lib/countries";
+import {
+  isSpanishMarket,
+  isStoreMarket,
+  localeForCountry,
+} from "@/lib/countries";
+import { pickText } from "@/lib/localized";
 import type { CountryCode } from "@/lib/types";
 
 type Params = Promise<{ country: string; slug: string }>;
@@ -20,10 +25,19 @@ export async function generateMetadata({
     ) ?? SEED_PRODUCTS.find((p) => p.slug === decodeURIComponent(slug));
   if (!product) return {};
   const spanish = isSpanishMarket(code);
-  const name = spanish ? product.nameEs ?? product.nameEn : "Smart Shop";
-  const tagline = spanish
-    ? "Envío gratis · Pago contra entrega"
-    : "Livraison gratuite · Paiement à la livraison";
+    const locale = localeForCountry(code);
+    const name =
+      locale === "en" || locale === "fr"
+        ? pickText(product, "name", locale)
+        : spanish
+          ? product.nameEs ?? product.nameEn
+          : "Smart Shop";
+    const tagline =
+      locale === "en"
+        ? "Free delivery · Cash on delivery"
+        : spanish
+          ? "Envío gratis · Pago contra entrega"
+          : "Livraison gratuite · Paiement à la livraison";
   return {
     title: spanish ? `${name} — ${tagline}` : { absolute: `${name} — ${tagline}` },
     openGraph: {

@@ -5,12 +5,14 @@ import type { CountryCode, Locale, Product, ProductQtyOffer } from "./types";
 
 export type ResolvedQtyOffer = {
   quantity: number;
+  cartQuantity?: number;
   totalLocal: number;
   fullPriceLocal: number;
   unitLocal: number;
   savePercent: number;
   labelAr: string;
   labelEn: string;
+  labelFr: string;
   codLabelEs?: string;
   popular: boolean;
 };
@@ -67,10 +69,13 @@ export function getProductQtyOffers(
     : product.qtyOffers?.length
       ? [...product.qtyOffers].sort((a, b) => a.quantity - b.quantity)
       : DEFAULT_TIERS.map((t) => ({ ...t }));
+  const isBundleSelection = configured.some(
+    (offer) => typeof offer.cartQuantity === "number"
+  );
 
   return configured.map((offer) => {
     const totalLocal = tierTotalLocal(product, country, offer);
-    const fullPrice = unit * offer.quantity;
+    const fullPrice = isBundleSelection ? totalLocal : unit * offer.quantity;
     const savePercent =
       fullPrice > totalLocal
         ? Math.round(((fullPrice - totalLocal) / fullPrice) * 100)
@@ -91,12 +96,16 @@ export function getProductQtyOffers(
 
     return {
       quantity: offer.quantity,
+      cartQuantity: offer.cartQuantity,
       totalLocal,
       fullPriceLocal: fullPrice,
-      unitLocal: Math.round((totalLocal / offer.quantity) * 100) / 100,
+      unitLocal:
+        Math.round((totalLocal / (offer.cartQuantity ?? offer.quantity)) * 100) /
+        100,
       savePercent,
       labelAr: offer.labelAr?.trim() || qtyLabel,
-      labelEn: locale === "fr" ? qtyLabel : offer.labelEn?.trim() || qtyLabel,
+      labelEn: offer.labelEn?.trim() || qtyLabel,
+      labelFr: offer.labelFr?.trim() || qtyLabel,
       codLabelEs: offer.codLabelEs?.trim() || undefined,
       popular: Boolean(offer.popular),
     };

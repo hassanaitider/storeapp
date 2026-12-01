@@ -217,7 +217,9 @@ export function ProductMediaGallery({
                   height={1200}
                   className={cn(
                     "media-full h-full w-full",
-                    activeIsGif && "media-full--gif"
+                    activeIsGif && "media-full--gif",
+                    /\/electric-vegetable-chopper-4in1(-en|-fr)?\.webp$/.test(activeUrl) &&
+                      "!object-contain"
                   )}
                   decoding="async"
                   loading="eager"

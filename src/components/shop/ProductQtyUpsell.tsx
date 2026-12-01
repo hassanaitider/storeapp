@@ -30,6 +30,11 @@ export function ProductQtyUpsell({
   const t = useT();
   const currency = currencyForCountry(country);
   const offers = getProductQtyOffers(product, country, locale);
+  const isBundleSelection = product.qtyOffers?.some(
+    (offer) => typeof offer.cartQuantity === "number"
+  );
+  const title = pickText(product, "qtyOfferTitle", locale);
+  const hint = pickText(product, "qtyOfferHint", locale);
 
   return (
     <section
@@ -44,10 +49,10 @@ export function ProductQtyUpsell({
         <Package className="h-5 w-5 shrink-0 text-brand-700" />
         <div>
           <h3 className="text-base font-bold text-brand-900 sm:text-lg">
-            {t.upsell.volumeDiscountTitle}
+            {title || t.upsell.volumeDiscountTitle}
           </h3>
           <p className="text-xs text-[var(--muted)] sm:text-sm">
-            {t.upsell.volumeDiscountHint}
+            {hint || t.upsell.volumeDiscountHint}
           </p>
         </div>
       </div>
@@ -55,14 +60,15 @@ export function ProductQtyUpsell({
       <ul className="mt-4 grid gap-3 sm:grid-cols-3">
         {offers.map((offer) => {
           const selected = selectedQty === offer.quantity;
-          const title =
-            offer.quantity === 1
+          const offerTitle =
+            pickText(offer, "label", locale) ||
+            (offer.quantity === 1
               ? t.upsell.onePiece
               : offer.quantity === 2
                 ? t.upsell.twoPieces
                 : offer.quantity === 3
                   ? t.upsell.threePieces
-                  : pickText(offer, "label", locale) || `${offer.quantity}`;
+                  : `${offer.quantity}`);
 
           return (
             <li key={offer.quantity}>
@@ -84,9 +90,11 @@ export function ProductQtyUpsell({
                   </span>
                 ) : null}
 
-                <span className="mt-1 text-sm font-bold text-ink-900">{title}</span>
+                <span className="mt-1 text-sm font-bold text-ink-900">
+                  {offerTitle}
+                </span>
 
-                {offer.quantity === 1 ? (
+                {!isBundleSelection && offer.quantity === 1 ? (
                   <span className="mt-0.5 text-xs text-[var(--muted)]">
                     {t.upsell.standardPrice}
                   </span>
@@ -102,10 +110,12 @@ export function ProductQtyUpsell({
                   </span>
                 ) : null}
 
-                <span className="mt-2 text-xs text-[var(--muted)]">
-                  {formatLocalAmount(offer.unitLocal, currency, locale)} /{" "}
-                  {t.upsell.perPiece}
-                </span>
+                {!isBundleSelection ? (
+                  <span className="mt-2 text-xs text-[var(--muted)]">
+                    {formatLocalAmount(offer.unitLocal, currency, locale)} /{" "}
+                    {t.upsell.perPiece}
+                  </span>
+                ) : null}
 
                 {offer.savePercent > 0 ? (
                   <span className="mt-2 inline-flex w-fit rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">

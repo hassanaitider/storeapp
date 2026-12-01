@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE, verifyAdminSessionToken } from "@/lib/admin-auth";
 import { isValidCountry } from "@/lib/countries";
-import { digitsOnly } from "@/lib/checkout-schema";
+import { isValidCheckoutPhone } from "@/lib/checkout-phone";
 import { sendMetaCapiEvents } from "@/lib/meta-capi";
 import { getCapiTargets } from "@/lib/meta-config";
 import { pixelIdsForCountry } from "@/lib/meta-pixels";
@@ -40,10 +40,10 @@ function clientIp(request: Request): string | undefined {
 }
 
 /**
- * Always send Purchase via CAPI when the order is saved — same event_id as the
- * browser pixel so Meta dedupes. Survives ad blockers / closed tabs / aborted keepalive.
+ * Send Lead and Purchase via CAPI when the order is saved. Each event uses the
+ * same event_id as its browser counterpart so Meta dedupes them.
  */
-async function sendOrderPurchaseCapi(
+async function sendOrderCapiEvents(
   request: Request,
   order: Order,
   meta?: { fbp?: string; fbc?: string; eventSourceUrl?: string }
@@ -74,6 +74,12 @@ async function sendOrderPurchaseCapi(
     targets.map((target) =>
       sendMetaCapiEvents(
         [
+          {
+            eventName: "Lead",
+            eventId: order.id,
+            eventSourceUrl: meta?.eventSourceUrl,
+            userData,
+          },
           {
             eventName: "Purchase",
             eventId: order.id,
@@ -119,7 +125,7 @@ function sanitizeOrder(raw: Partial<Order>): Order | null {
   if (!raw.id || typeof raw.id !== "string" || !c || typeof c !== "object") return null;
   if (!text(c.name)?.trim() || !text(c.phone)?.trim()) return null;
   if (typeof raw.country !== "string" || !isValidCountry(raw.country)) return null;
-  if (raw.country === "MA" && digitsOnly(c.phone).length !== 10) return null;
+  if (!isValidCheckoutPhone(c.phone, raw.country)) return null;
   const items = Array.isArray(raw.items)
     ? raw.items.slice(0, 20).filter((i) => i && typeof i.productId === "string")
     : [];
@@ -178,7 +184,7 @@ export async function POST(request: Request) {
     // Cap wait so a slow Meta never blocks the buyer's confirmation.
     try {
       await Promise.race([
-        sendOrderPurchaseCapi(request, order, parsed.metaPixel),
+        sendOrderCapiEvents(request, order, parsed.metaPixel),
         new Promise<void>((resolve) => setTimeout(resolve, 4000)),
       ]);
     } catch (err) {

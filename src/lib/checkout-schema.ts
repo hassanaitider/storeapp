@@ -1,4 +1,5 @@
 import { getCountry } from "./countries";
+import { digitsOnly, isValidCheckoutPhone } from "./checkout-phone";
 import type { CountryCode, Locale, Order } from "./types";
 
 export type CheckoutForm = {
@@ -278,10 +279,6 @@ export function pickCheckoutLabel(label: Localized, locale: Locale): string {
   return label[locale] || label.en;
 }
 
-export function digitsOnly(value: string): string {
-  return value.replace(/\D/g, "");
-}
-
 export function normalizeCheckoutPhone(phone: string, country: CountryCode): string {
   const info = getCountry(country);
   const digits = digitsOnly(phone);
@@ -297,8 +294,7 @@ export function validateCheckoutForm(
 ): string | null {
   const schema = getCheckoutSchema(country);
   if (!form.name.trim()) return "name";
-  const phone = digitsOnly(form.phone);
-  if (phone.length < schema.phoneMin || phone.length > schema.phoneMax) {
+  if (!isValidCheckoutPhone(form.phone, country)) {
     return "phone";
   }
   if (schema.hasState && !form.state.trim()) return "state";

@@ -30,6 +30,7 @@ const FALLBACK_REVIEWS: ProductBuyerReview[] = [
     textAr: "المنتج وصل مزيان وبنفس الصور، والجودة كانت أحسن من المتوقع.",
     textEn: "The product arrived as shown, and quality was better than expected.",
     textEs: "El producto llegó tal como en las fotos y la calidad fue mejor de lo esperado.",
+    textFr: "Le produit est arrivé conforme aux photos, et la qualité était meilleure que prévu.",
   },
   {
     name: "M***d",
@@ -40,6 +41,7 @@ const FALLBACK_REVIEWS: ProductBuyerReview[] = [
     textAr: "خدمة التوصيل مزيانة والدفع عند الاستلام سهلني الطلب.",
     textEn: "Delivery service was good, and cash on delivery made ordering easy.",
     textEs: "El envío fue bueno y el pago contra entrega facilitó la compra.",
+    textFr: "Le service de livraison était bon, et le paiement à la livraison a rendu la commande facile.",
   },
   {
     name: "N***a",
@@ -50,6 +52,7 @@ const FALLBACK_REVIEWS: ProductBuyerReview[] = [
     textAr: "المنتج عملي فالاستخدام اليومي وننصح به.",
     textEn: "Practical for daily use and I recommend it.",
     textEs: "Es práctico para uso diario y lo recomiendo.",
+    textFr: "Pratique au quotidien, je le recommande.",
   },
 ];
 
