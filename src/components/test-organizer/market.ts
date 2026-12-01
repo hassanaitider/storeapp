@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY_RATES } from "@/lib/currency";
+import { DEFAULT_CURRENCY_RATES, retailRound } from "@/lib/currency";
 import type { CountryCode, CurrencyCode } from "@/lib/types";
 
 /**
@@ -15,6 +15,9 @@ export type MarketKey =
   | "ML"
   | "CM"
   | "CG"
+  | "GN"
+  | "CD"
+  | "FR"
   | "KE"
   | "TZ"
   | "KE_SW"
@@ -63,6 +66,22 @@ export interface Market {
   switchLabel: string;
   packs: Pack[];
   copy: Copy;
+}
+
+/** 22,000 / 39,000 / 54,000 XOF, the West-Africa price list. */
+const XOF_PACK_PRICES = [22000, 39000, 54000];
+
+/**
+ * Markets with no CFA price (GNF, CDF, EUR): the XOF list converted at the
+ * store's own rates and rounded like a shelf price, same rule as the product page.
+ */
+function convertedPacks(currency: CurrencyCode): Pack[] {
+  const rate = DEFAULT_CURRENCY_RATES[currency] || 1;
+  const xof = DEFAULT_CURRENCY_RATES.XOF || 1;
+  return XOF_PACK_PRICES.map((xofPrice, i) => ({
+    quantity: i + 1,
+    price: retailRound((xofPrice / xof) * rate, currency),
+  }));
 }
 
 const FR: Copy = {
@@ -339,6 +358,33 @@ export const MARKETS: Record<MarketKey, Market> = {
     ],
     copy: FR,
   },
+  GN: {
+    key: "GN",
+    country: "GN",
+    currency: "GNF",
+    locale: "fr",
+    switchLabel: "Guinée · FR",
+    packs: convertedPacks("GNF"),
+    copy: FR,
+  },
+  CD: {
+    key: "CD",
+    country: "CD",
+    currency: "CDF",
+    locale: "fr",
+    switchLabel: "RD Congo · FR",
+    packs: convertedPacks("CDF"),
+    copy: FR,
+  },
+  FR: {
+    key: "FR",
+    country: "FR",
+    currency: "EUR",
+    locale: "fr",
+    switchLabel: "France · FR",
+    packs: convertedPacks("EUR"),
+    copy: FR,
+  },
   KE: {
     key: "KE",
     country: "KE",
@@ -393,6 +439,14 @@ export const MARKETS: Record<MarketKey, Market> = {
   },
 };
 
+/** Market for a shopper's country: only exact country keys (KE, TZ, SN...). */
+export function marketForCountry(
+  country: string | undefined | null
+): Market | undefined {
+  const k = country?.toUpperCase();
+  return k && k in MARKETS ? MARKETS[k as MarketKey] : undefined;
+}
+
 export const DEFAULT_MARKET: MarketKey = "SN";
 
 export function resolveMarket(value: string | string[] | undefined): Market {
@@ -406,7 +460,7 @@ export function resolveMarket(value: string | string[] | undefined): Market {
 /** "22 000 XOF" (fr) / "2,900 KES" (en): amount + ISO code, no decimals. */
 export function formatMoney(amount: number, market: Market): string {
   const n = new Intl.NumberFormat(market.locale === "fr" ? "fr-FR" : "en-US", {
-    maximumFractionDigits: 0,
+    maximumFractionDigits: market.currency === "EUR" ? 2 : 0,
   }).format(amount); // sw uses the same grouping as en
   return `${n} ${market.currency}`;
 }

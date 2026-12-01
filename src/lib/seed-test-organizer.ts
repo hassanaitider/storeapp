@@ -1,4 +1,4 @@
-import type { CountryCode, Product } from "./types";
+import type { CountryCode, Product, ProductQtyOffer } from "./types";
 
 /** West Africa price, in XOF (FCFA). Same number in XAF for Gabon. */
 export const TEST_ORGANIZER_PRICE_XOF = 22000;
@@ -41,6 +41,34 @@ const CFA_PRICE_MARKETS: CountryCode[] = [
   "CG",
 ];
 
+/**
+ * Guinea and DR Congo: own unit price and a 2 / 4 / 6 piece offer
+ * (2 pieces = no discount, 4 pieces = -10%, 6 pieces = -20%).
+ */
+const UNIT_PRICE_LOCAL: Partial<Record<CountryCode, number>> = {
+  GN: 180000, // GNF
+  CD: 35250, // CDF
+};
+
+function bundleOffers(country: CountryCode, unit: number): ProductQtyOffer[] {
+  const tiers: { quantity: number; discountPercent: number; popular?: boolean }[] = [
+    { quantity: 2, discountPercent: 0, popular: true },
+    { quantity: 4, discountPercent: 10 },
+    { quantity: 6, discountPercent: 20 },
+  ];
+  return tiers.map((tier) => ({
+    quantity: tier.quantity,
+    marketPrices: {
+      [country]: Math.round(unit * tier.quantity * (1 - tier.discountPercent / 100)),
+    },
+    discountPercent: tier.discountPercent || undefined,
+    labelAr: tier.quantity === 2 ? "قطعتان" : `${tier.quantity} قطع`,
+    labelEn: `${tier.quantity} pieces`,
+    labelFr: `${tier.quantity} pièces`,
+    popular: tier.popular,
+  }));
+}
+
 // Same photos as the existing storage organizer, plus the animated preview.
 const IMAGES = [
   "/products/storage-organizer-original-fr.gif",
@@ -55,6 +83,7 @@ const IMAGES = [
 
 function productFor(country: CountryCode): Product {
   const suffix = country.toLowerCase();
+  const ownUnit = UNIT_PRICE_LOCAL[country];
   const isSenegal = country === "SN";
   return {
     id: isSenegal ? TEST_ORGANIZER_ID : `prod-test-organizer-${suffix}`,
@@ -87,7 +116,9 @@ function productFor(country: CountryCode): Product {
     landing: {
       headlineAr: "منظم تخزين شفاف قابل للطي",
       headlineEn: "Clear foldable storage organizer",
-      headlineFr: "Organisateur de rangement transparent et pliable",
+      headlineFr: ownUnit
+        ? "Organisateur de rangement"
+        : "Organisateur de rangement transparent et pliable",
       introAr: "منظم شفاف يرتب خزانتك ويوفر المساحة.",
       introEn: "A clear organizer that tidies your wardrobe and saves space.",
       introFr:
@@ -161,7 +192,12 @@ function productFor(country: CountryCode): Product {
     priceUSD: Math.round((TEST_ORGANIZER_PRICE_XOF / XOF_PER_USD) * 100) / 100,
     ...(CFA_PRICE_MARKETS.includes(country)
       ? { marketPrices: { [country]: TEST_ORGANIZER_PRICE_XOF } }
-      : {}),
+      : ownUnit
+        ? {
+            marketPrices: { [country]: ownUnit },
+            qtyOffers: bundleOffers(country, ownUnit),
+          }
+        : {}),
     availableIn: [country],
     images: IMAGES,
     colors: [],
