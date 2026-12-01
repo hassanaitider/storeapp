@@ -14,7 +14,7 @@ const MARKET_PRICES: Partial<Record<CountryCode, number>> = {
   KE: 1995,
   TZ: 39750,
   ZM: 412.5,
-  UG: 61999.5,
+  UG: 65000, // 2 pieces = 130,000 UGX
   GH: 249.5,
   SS: 67500,
 };
@@ -82,6 +82,35 @@ function offersFor(country: CountryCode) {
   ];
 
   return offers;
+}
+
+/** Swahili captions under each section, only for the Swahili-speaking markets. */
+const SWAHILI_MARKETS: CountryCode[] = ["KE", "TZ"];
+const SWAHILI_CAPTIONS = [
+  {
+    titleSw: "Ona unachohitaji kwa mtazamo mmoja",
+    bodySw:
+      "Pande wazi zinakusaidia kutambua vitu ulivyohifadhi bila kufungua kila mfuko wala kutafuta kwenye rundo.",
+  },
+  {
+    titleSw: "Ukubwa unaofaa kwa matumizi ya kila siku",
+    bodySw:
+      "Kwa takriban sentimita 38 × 24 × 32, unaweza kupanga nguo zilizokunjwa, blanketi, vinyago, vitabu na mahitaji mengine ya nyumbani.",
+  },
+  {
+    titleSw: "Unakunjika ukiwa hautumiki",
+    bodySw:
+      "Ukiwa mtupu, ukunje uwe bapa na uuweke pembeni ili kuokoa nafasi.",
+  },
+  {
+    titleSw: "Kutoka kwenye mrundikano hadi nafasi nadhifu",
+    bodySw:
+      "Weka vitu vyako pamoja na rahisi kufikia badala ya kuviacha kwenye rundo lisilo nadhifu.",
+  },
+];
+function withSwahiliCaptions<T extends object>(country: CountryCode, sections: T[]): T[] {
+  if (!SWAHILI_MARKETS.includes(country)) return sections;
+  return sections.map((section, i) => ({ ...section, ...(SWAHILI_CAPTIONS[i] ?? {}) }));
 }
 
 function productFor(country: CountryCode): Product {
@@ -175,7 +204,7 @@ function productFor(country: CountryCode): Product {
           titleFr: "Poignées faciles à porter",
         },
       ],
-      sections: [
+      sections: withSwahiliCaptions(country, [
         {
           titleAr: "شوف المحتويات بسرعة",
           titleEn: "Find what you need at a glance",
@@ -224,7 +253,7 @@ function productFor(country: CountryCode): Product {
             "Gardez vos affaires réunies et faciles à atteindre, au lieu de les laisser en tas.",
           image: IMGS[2],
         },
-      ],
+      ]),
       benefitsAr: [
         "شفافة لرؤية المحتويات",
         "سحّاب علوي ومقابض جانبية",

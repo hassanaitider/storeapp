@@ -277,7 +277,7 @@ export const SAFEGUARD_ALARM_PRODUCTS: Product[] = [
       availableIn: [country],
       marketPrices: {
         [country]:
-          country === "UG" ? 123500 : country === "CM" ? 19900 : convertKenyaPrice(3899, country),
+          country === "UG" ? 130000 : country === "CM" ? 19900 : convertKenyaPrice(3899, country),
       },
       marketComparePrices: { [country]: convertKenyaPrice(5000, country) },
       qtyOffers: [

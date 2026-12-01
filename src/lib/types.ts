@@ -116,6 +116,9 @@ export interface ProductLandingSection {
   bodyEn: string;
   bodyEs?: string;
   bodyFr?: string;
+  /** Swahili caption, only filled for Swahili-speaking markets (KE, TZ) */
+  titleSw?: string;
+  bodySw?: string;
   image?: string;
 }
 

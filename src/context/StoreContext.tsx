@@ -235,6 +235,8 @@ function mergeLanding(
         titleFr: section.titleFr || seed.sections[i]?.titleFr,
         bodyEs: section.bodyEs || seed.sections[i]?.bodyEs,
         bodyFr: section.bodyFr || seed.sections[i]?.bodyFr,
+        titleSw: section.titleSw || seed.sections[i]?.titleSw,
+        bodySw: section.bodySw || seed.sections[i]?.bodySw,
         ...(rawImage
           ? { image: toWebpStaticUrl(rawImage) || rawImage }
           : {}),

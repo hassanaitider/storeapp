@@ -283,37 +283,54 @@ const SW: Copy = {
     {
       ...IMG.problem1,
       alt: "Fundi aliyekasirika akihangaika kulegeza boliti ndani ya injini",
+      title: "Umekwama kwenye injini, subira imeisha",
+      text: "Kwenye nafasi finyu, spana ya kawaida haipati pa kushika na inakupotezea muda wa thamani.",
     },
-    { ...IMG.problem2, alt: "Spana ya kawaida ikiteleza kwenye boliti yenye kutu" },
+    {
+      ...IMG.problem2,
+      alt: "Spana ya kawaida ikiteleza kwenye boliti yenye kutu",
+      title: "Spana inateleza kwenye kutu",
+      text: "Kwenye boliti yenye kutu, spana bapa inateleza, inaharibu pembe na kazi inakuwa ngumu zaidi.",
+    },
     {
       ...IMG.problem3,
       alt: "Kipande cha chuma kilichoharibiwa na spana iliyoteleza",
+      title: "Kipande kimeharibika, kazi irudiwe",
+      text: "Kuteleza mara moja kunatosha kuharibu chuma: kipande kinahitaji kubadilishwa na ukarabati unachelewa.",
     },
   ],
   solutionTitle: "Suluhisho: spana moja, boliti zote",
   solutionImage: {
     ...IMG.solution1,
     alt: "Spana ya kila ukubwa ikishika nati kwa nguvu",
+    title: "Ushikaji imara kwenye kila nati",
+    text: "Taya zake za ndani zinabana nati pande zote na kushika pale spana ya kawaida inapoteleza, hata kwenye pembe zilizochakaa.",
   },
   demoTitle: "Iangalie ikifanya kazi",
   demo: {
     ...IMG.demo,
     alt: "Spana ya kila ukubwa ikifanya kazi, kwa karibu",
+    title: "Utaratibu kwa karibu",
+    text: "Ganda lenye mistari linakupa ushikaji salama na taya zinajirekebisha kulingana na nati, huhitaji kutafuta ukubwa sahihi.",
   },
   uses: {
     ...IMG.solution2,
     alt: "Spana ikiwa kwenye drili na kwenye ratchet, kwa gari na baiskeli",
+    title: "Drili au ratchet: chagua unachotaka",
+    text: "Iweke kwenye drili kwa kasi, au kwenye ratchet kwa sehemu finyu: injini za gari, pedali za baiskeli, ukarabati mdogo nyumbani.",
   },
   compareTitle: "Kipande kimoja badala ya kisanduku cha zana",
   compareBefore: {
     ...IMG.before,
     alt: "Kisanduku cha zana kilichojaa soketi za kila ukubwa",
     label: "Kabla: kisanduku kizima",
+    text: "Soketi za kila ukubwa za kupanga, kutafuta na kubeba.",
   },
   compareAfter: {
     ...IMG.after,
     alt: "Spana ndogo ya kila ukubwa, kipande kimoja kwa saizi zote",
     label: "Baada: spana moja",
+    text: "Spana moja ndogo, tayari kwa boliti zako zote.",
   },
   benefits: [
     {

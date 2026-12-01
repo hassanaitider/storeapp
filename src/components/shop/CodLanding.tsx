@@ -118,7 +118,14 @@ export function HowToOrder() {
   );
 }
 
-type Benefit = { title: string; body: string; image?: string };
+type Benefit = {
+  title: string;
+  body: string;
+  image?: string;
+  /** Swahili caption, only present for Swahili-speaking markets */
+  titleSw?: string;
+  bodySw?: string;
+};
 
 /** Stills for benefit blocks — skips GIF demos and the lead photo already shown in the hero gallery. */
 function benefitImagePool(images: string[] | undefined) {
@@ -136,6 +143,8 @@ function collectBenefits(product: Product, locale: Locale): Benefit[] {
       title: pickText(section, "title", locale),
       body: pickText(section, "body", locale),
       image: section.image ?? pickImage(i),
+      titleSw: section.titleSw,
+      bodySw: section.bodySw,
     }));
   }
 
@@ -210,6 +219,20 @@ export function BenefitsGrid({
                     >
                       {benefit.body}
                     </p>
+                    {benefit.titleSw || benefit.bodySw ? (
+                      <div lang="sw" className="mt-4 border-l-2 border-brand-200 pl-3">
+                        {benefit.titleSw ? (
+                          <p className="text-base font-bold text-ink-900">
+                            {benefit.titleSw}
+                          </p>
+                        ) : null}
+                        {benefit.bodySw ? (
+                          <p className="product-body mt-1 text-[var(--muted)]">
+                            {benefit.bodySw}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 </article>
               );
