@@ -528,21 +528,23 @@ function ProductPageInner() {
             )}
           </div>
           ) : null}
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="product-price">
-              {formatProductPrice(product, country, locale)}
-            </span>
-            {compareLabel ? (
-              <span className="text-base text-[var(--muted)] line-through">
-                {compareLabel}
+          {product.hideMainPrice ? null : (
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="product-price">
+                {formatProductPrice(product, country, locale)}
               </span>
-            ) : null}
-            {discount > 0 ? (
-              <span className="rounded-full bg-[#ff6a00] px-2.5 py-0.5 text-xs font-extrabold text-white">
-                {t.product.save} {discount}%
-              </span>
-            ) : null}
-          </div>
+              {compareLabel ? (
+                <span className="text-base text-[var(--muted)] line-through">
+                  {compareLabel}
+                </span>
+              ) : null}
+              {discount > 0 ? (
+                <span className="rounded-full bg-[#ff6a00] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  {t.product.save} {discount}%
+                </span>
+              ) : null}
+            </div>
+          )}
         </div>
         <div className="mt-4 flex flex-col items-center gap-3 sm:items-start">
           <button

@@ -277,6 +277,8 @@ export interface Product {
   reviewCount: number;
   /** Suppress template fallback reviews when this product has no verified reviews */
   hideReviews?: boolean;
+  /** Hide the single price under the title: shoppers see the offer prices only */
+  hideMainPrice?: boolean;
   createdAt: string;
   landing?: ProductLanding;
   /** Same-product quantity upsell tiers (1 / 2 / 3 pcs…) */

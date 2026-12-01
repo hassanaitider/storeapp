@@ -86,8 +86,8 @@ function convertedPacks(currency: CurrencyCode): Pack[] {
 
 const FR: Copy = {
   htmlLang: "fr",
-  imageAlt: "Organisateur de rangement",
-  title: "Organisateur de rangement",
+  imageAlt: "Organisateur de rangement transparent et pliable",
+  title: "Organisateur de rangement transparent et pliable",
   tagline: "Un espace net, une maison plus simple. Paiement à la livraison.",
   cta: "Commander maintenant",
   before: "Avant",

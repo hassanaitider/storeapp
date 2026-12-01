@@ -1,7 +1,10 @@
 import type { CountryCode, Product, ProductQtyOffer } from "./types";
 
-/** West Africa price, in XOF (FCFA). Same number in XAF for Gabon. */
+/** West Africa price of the first offer (2 pieces), in XOF (FCFA). Same number in XAF. */
 export const TEST_ORGANIZER_PRICE_XOF = 22000;
+
+/** Price per piece behind that offer: 2 pieces = 22,000, 4 = -10%, 6 = -20%. */
+const CFA_UNIT_PRICE = TEST_ORGANIZER_PRICE_XOF / 2;
 
 /** XOF per USD, same default as DEFAULT_CURRENCY_RATES.XOF */
 const XOF_PER_USD = 600;
@@ -42,15 +45,15 @@ const CFA_PRICE_MARKETS: CountryCode[] = [
 ];
 
 /**
- * Guinea and DR Congo: own unit price and a 2 / 4 / 6 piece offer
- * (2 pieces = no discount, 4 pieces = -10%, 6 pieces = -20%).
+ * Every market sells a 2 / 4 / 6 piece offer: 2 pieces = no discount,
+ * 4 pieces = -10%, 6 pieces = -20%. Guinea and DR Congo have their own unit price.
  */
 const UNIT_PRICE_LOCAL: Partial<Record<CountryCode, number>> = {
   GN: 180000, // GNF
   CD: 35250, // CDF
 };
 
-function bundleOffers(country: CountryCode, unit: number): ProductQtyOffer[] {
+function bundleOffers(country: CountryCode, unit?: number): ProductQtyOffer[] {
   const tiers: { quantity: number; discountPercent: number; popular?: boolean }[] = [
     { quantity: 2, discountPercent: 0, popular: true },
     { quantity: 4, discountPercent: 10 },
@@ -58,9 +61,16 @@ function bundleOffers(country: CountryCode, unit: number): ProductQtyOffer[] {
   ];
   return tiers.map((tier) => ({
     quantity: tier.quantity,
-    marketPrices: {
-      [country]: Math.round(unit * tier.quantity * (1 - tier.discountPercent / 100)),
-    },
+    // No fixed unit (France): the store computes the total from its converted price.
+    ...(unit
+      ? {
+          marketPrices: {
+            [country]: Math.round(
+              unit * tier.quantity * (1 - tier.discountPercent / 100)
+            ),
+          },
+        }
+      : {}),
     discountPercent: tier.discountPercent || undefined,
     labelAr: tier.quantity === 2 ? "قطعتان" : `${tier.quantity} قطع`,
     labelEn: `${tier.quantity} pieces`,
@@ -84,6 +94,9 @@ const IMAGES = [
 function productFor(country: CountryCode): Product {
   const suffix = country.toLowerCase();
   const ownUnit = UNIT_PRICE_LOCAL[country];
+  const unit = CFA_PRICE_MARKETS.includes(country)
+    ? CFA_UNIT_PRICE
+    : ownUnit;
   const isSenegal = country === "SN";
   return {
     id: isSenegal ? TEST_ORGANIZER_ID : `prod-test-organizer-${suffix}`,
@@ -116,9 +129,7 @@ function productFor(country: CountryCode): Product {
     landing: {
       headlineAr: "منظم تخزين شفاف قابل للطي",
       headlineEn: "Clear foldable storage organizer",
-      headlineFr: ownUnit
-        ? "Organisateur de rangement"
-        : "Organisateur de rangement transparent et pliable",
+      headlineFr: "Organisateur de rangement transparent et pliable",
       introAr: "منظم شفاف يرتب خزانتك ويوفر المساحة.",
       introEn: "A clear organizer that tidies your wardrobe and saves space.",
       introFr:
@@ -189,19 +200,15 @@ function productFor(country: CountryCode): Product {
       ],
       faq: [],
     },
-    priceUSD: Math.round((TEST_ORGANIZER_PRICE_XOF / XOF_PER_USD) * 100) / 100,
-    ...(CFA_PRICE_MARKETS.includes(country)
-      ? { marketPrices: { [country]: TEST_ORGANIZER_PRICE_XOF } }
-      : ownUnit
-        ? {
-            marketPrices: { [country]: ownUnit },
-            qtyOffers: bundleOffers(country, ownUnit),
-          }
-        : {}),
+    priceUSD: Math.round((CFA_UNIT_PRICE / XOF_PER_USD) * 100) / 100,
+    ...(unit ? { marketPrices: { [country]: unit } } : {}),
+    qtyOffers: bundleOffers(country, unit),
     availableIn: [country],
     images: IMAGES,
     colors: [],
     customColorEnabled: false,
+    // Shoppers see the offer prices only, not a single price under the title.
+    hideMainPrice: true,
     inStock: true,
     featured: false,
     rating: 0,

@@ -53,9 +53,12 @@ export function Landing({ urlCountry }: { urlCountry?: string }) {
           {copy.title}
         </h1>
         <p className="mt-2 text-base text-[var(--muted)]">{copy.tagline}</p>
-        <p className="mt-3 text-3xl font-bold text-[var(--accent-dark)]">
-          {price}
-        </p>
+        {/* French-speaking markets: only the pack prices below, no single price here. */}
+        {market.locale === "fr" ? null : (
+          <p className="mt-3 text-3xl font-bold text-[var(--accent-dark)]">
+            {price}
+          </p>
+        )}
         <a
           href="#order"
           className="mt-4 flex w-full items-center justify-center rounded-xl bg-[var(--accent)] px-6 py-4 text-base font-bold text-white md:w-auto md:inline-flex"

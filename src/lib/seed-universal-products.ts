@@ -33,6 +33,13 @@ export function isRetiredStoreProduct(p: {
     return true;
   }
   if (id.includes("prod-mattress-lifter")) return true;
+  // Old "Sac de rangement transparent" in the French-speaking markets: replaced by test-organizer.
+  if (
+    /^prod-storage-organizer-(cm|ml|ci|cg)$/.test(id) ||
+    /^clear-view-storage-organizer-(cm|ml|ci|cg)$/.test(slug)
+  ) {
+    return true;
+  }
   if (
     slug.includes("car-windshield-sunshade-umbrella") ||
     slug.includes("rechargeable-neck-fan") ||

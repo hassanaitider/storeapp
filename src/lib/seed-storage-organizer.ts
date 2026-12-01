@@ -5,24 +5,15 @@ const MARKETS: CountryCode[] = [
   "TZ",
   "ZM",
   "UG",
-  "CM",
-  "ML",
-  "CI",
-  "CG",
   "GH",
   "SS",
 ];
-const CFA_MARKETS: CountryCode[] = ["CM", "ML", "CI", "CG"];
 
 const MARKET_PRICES: Partial<Record<CountryCode, number>> = {
   KE: 1995,
   TZ: 39750,
   ZM: 412.5,
   UG: 61999.5,
-  CM: 9999.5,
-  ML: 9999.5,
-  CI: 9999.5,
-  CG: 9999.5,
   GH: 249.5,
   SS: 67500,
 };
@@ -89,51 +80,12 @@ function offersFor(country: CountryCode) {
     },
   ];
 
-  if (!CFA_MARKETS.includes(country)) return offers;
-
-  return [
-    {
-      quantity: 2,
-      marketPrices: { [country]: 19999 },
-      labelAr: "قطعتان",
-      labelEn: "2 pieces",
-      labelFr: "2 pièces",
-      popular: true,
-    },
-    {
-      quantity: 4,
-      marketPrices: { [country]: 35998 },
-      discountPercent: 10,
-      labelAr: "4 قطع",
-      labelEn: "4 pieces",
-      labelFr: "4 pièces",
-    },
-    {
-      quantity: 6,
-      marketPrices: { [country]: 47998 },
-      discountPercent: 20,
-      labelAr: "6 قطع",
-      labelEn: "6 pieces",
-      labelFr: "6 pièces",
-    },
-  ];
+  return offers;
 }
-
-/** French-speaking markets get the photos with French text. */
-const FRENCH_PHOTO_MARKETS: CountryCode[] = ["CM", "ML", "CI", "CG"];
-const toFrench = (src: string) =>
-  src
-    .replace("/products/storage-organizer-original.gif", "/products/organizer-demo-fr.gif")
-    .replace(
-    /storage-organizer-(after|before|features|foldable|dimensions)-optimized.webp/,
-    "storage-organizer-$1-fr-optimized.webp"
-  );
 
 function productFor(country: CountryCode): Product {
   const suffix = country.toLowerCase();
-  const IMGS = FRENCH_PHOTO_MARKETS.includes(country)
-    ? IMAGES.map(toFrench)
-    : IMAGES;
+  const IMGS = IMAGES;
   return {
     id: `prod-storage-organizer-${suffix}`,
     slug: `clear-view-storage-organizer-${suffix}`,
