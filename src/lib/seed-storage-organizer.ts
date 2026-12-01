@@ -1,3 +1,4 @@
+import { ORGANIZER_REVIEWS } from "./organizer-reviews";
 import type { CountryCode, Product, ProductQtyOffer } from "./types";
 
 const MARKETS: CountryCode[] = [
@@ -129,6 +130,8 @@ function productFor(country: CountryCode): Product {
     images: IMGS,
     colors: [],
     customColorEnabled: false,
+    // Only real buyer reviews are shown; no template reviews or made-up rating.
+    hideReviews: true,
     inStock: true,
     featured: true,
     rating: 0,
@@ -273,6 +276,7 @@ function productFor(country: CountryCode): Product {
           answerFr: "Les dimensions approximatives sont de 38 × 24 × 32 cm.",
         },
       ],
+      reviews: ORGANIZER_REVIEWS,
     },
   };
 }

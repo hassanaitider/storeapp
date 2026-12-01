@@ -231,26 +231,30 @@ export function ProductDetailSections({
                       </span>
                     ) : null}
                   </div>
-                  <div className="mt-1 flex gap-0.5" aria-label={`${review.stars}/5`}>
-                    {Array.from({ length: 5 }, (_, s) => (
-                      <Star
-                        key={s}
-                        className={`h-4 w-4 ${
-                          s < review.stars
-                            ? "fill-amber-400 text-amber-400"
-                            : "text-sand-300"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <p className="product-body mt-2 text-sm text-ink-800">
-                    {text ??
-                      (locale === "ar"
-                        ? `تقييم ${review.stars} نجوم بدون تعليق.`
-                        : locale === "fr"
-                ? `Note de ${review.stars} étoiles, sans commentaire.`
-                : `${review.stars}-star rating, no comment.`)}
-                  </p>
+                  {typeof review.stars === "number" ? (
+                    <div className="mt-1 flex gap-0.5" aria-label={`${review.stars}/5`}>
+                      {Array.from({ length: 5 }, (_, s) => (
+                        <Star
+                          key={s}
+                          className={`h-4 w-4 ${
+                            s < (review.stars ?? 0)
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-sand-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                  {text || typeof review.stars === "number" ? (
+                    <p className="product-body mt-2 text-sm text-ink-800">
+                      {text ??
+                        (locale === "ar"
+                          ? `تقييم ${review.stars} نجوم بدون تعليق.`
+                          : locale === "fr"
+                  ? `Note de ${review.stars} étoiles, sans commentaire.`
+                  : `${review.stars}-star rating, no comment.`)}
+                    </p>
+                  ) : null}
                 </li>
               );
             })}

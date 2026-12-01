@@ -493,7 +493,7 @@ function ProductPageInner() {
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
           {product.reviewCount > 0 || product.landing?.reviews?.length ? (
           <div className="flex items-center gap-2 text-sm text-brand-700">
-            <div className="flex">
+            <div className={cn("flex", !(product.rating > 0) && "hidden")}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}

@@ -1,3 +1,4 @@
+import { ORGANIZER_REVIEWS } from "./organizer-reviews";
 import type { CountryCode, Product, ProductQtyOffer } from "./types";
 
 /** West Africa price of the first offer (2 pieces), in XOF (FCFA). Same number in XAF. */
@@ -199,6 +200,7 @@ function productFor(country: CountryCode): Product {
         "Paiement à la livraison",
       ],
       faq: [],
+      reviews: ORGANIZER_REVIEWS,
     },
     priceUSD: Math.round((CFA_UNIT_PRICE / XOF_PER_USD) * 100) / 100,
     ...(unit ? { marketPrices: { [country]: unit } } : {}),
@@ -209,6 +211,8 @@ function productFor(country: CountryCode): Product {
     customColorEnabled: false,
     // Shoppers see the offer prices only, not a single price under the title.
     hideMainPrice: true,
+    // No template reviews: only real buyer reviews may be shown (none yet).
+    hideReviews: true,
     inStock: true,
     featured: false,
     rating: 0,

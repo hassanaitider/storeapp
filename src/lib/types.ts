@@ -178,7 +178,8 @@ export interface ProductBuyerReview {
   countryAr?: string;
   countryEn?: string;
   countryFr?: string;
-  stars: number;
+  /** Omit when the source text was copied without a star rating */
+  stars?: number;
   /** Omit when the buyer left stars only */
   textAr?: string;
   textEn?: string;

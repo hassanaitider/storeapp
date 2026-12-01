@@ -396,11 +396,15 @@ export function SocialProof({
   const reviews = showReviewList
     ? landing?.reviews?.length
       ? landing.reviews
-      : FALLBACK_REVIEWS
+      : product.hideReviews
+        ? []
+        : FALLBACK_REVIEWS
     : [];
   const faq = showFaq ? landing?.faq ?? [] : [];
-  const ratingValue = product.rating > 0 ? product.rating : 4.8;
-  const ratingCount = product.reviewCount > 0 ? product.reviewCount : 128;
+  const ratingValue =
+    product.rating > 0 ? product.rating : product.hideReviews ? 0 : 4.8;
+  const ratingCount =
+    product.reviewCount > 0 ? product.reviewCount : product.hideReviews ? 0 : 128;
   const hasRating = ratingCount > 0 && ratingValue > 0;
   const orderLabel = `${t.product.orderNow} — ${t.trust.cod}`;
 
@@ -460,7 +464,9 @@ export function SocialProof({
                       ) : null}
                     </div>
                     <div className="mt-1">
-                      <StarRow value={review.stars} />
+                      {typeof review.stars === "number" ? (
+                        <StarRow value={review.stars} />
+                      ) : null}
                     </div>
                     {text ? (
                       <p className="product-body mt-2 text-sm text-ink-800">{text}</p>
