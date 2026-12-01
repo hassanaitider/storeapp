@@ -26,6 +26,7 @@ import { SNAP_PROSTATE_SLUG } from "./product-slugs";
 import { SAFEGUARD_ALARM_PRODUCTS } from "./seed-safeguard-alarm";
 import { STORAGE_ORGANIZER_PRODUCTS } from "./seed-storage-organizer";
 import { TEST_ORGANIZER_PRODUCTS } from "./seed-test-organizer";
+import { SOCKET_WRENCH_PRODUCTS } from "./seed-socket-wrench";
 import { ELECTRIC_VEGETABLE_CHOPPER_PRODUCTS } from "./seed-electric-vegetable-chopper";
 
 /** Consistent per-market category art: country flag only (no product lifestyle) */
@@ -3472,6 +3473,7 @@ ${COD_EN}
   ...STORAGE_ORGANIZER_PRODUCTS,
   ...ELECTRIC_VEGETABLE_CHOPPER_PRODUCTS,
   ...TEST_ORGANIZER_PRODUCTS,
+  ...SOCKET_WRENCH_PRODUCTS,
 ];
 
 export const SEED_PRODUCTS: Product[] = BASE_PRODUCTS.map(withSpanishCopy).filter(
