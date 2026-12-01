@@ -283,6 +283,8 @@ export interface Product {
   hideReviews?: boolean;
   /** Hide the single price under the title: shoppers see the offer prices only */
   hideMainPrice?: boolean;
+  /** Listed in the admin only: never shown or reachable in the public storefront */
+  storeHidden?: boolean;
   createdAt: string;
   landing?: ProductLanding;
   /** Same-product quantity upsell tiers (1 / 2 / 3 pcs…) */

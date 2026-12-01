@@ -137,7 +137,7 @@ function ProductPageInner() {
     if (inPreferred) return inPreferred;
     // Exact id (admin / per-country LATAM row) — never fall through to another market's slug twin
     const byId = products.find((p) => p.id === slug);
-    if (byId) return geoLockedCountry && !byId.availableIn?.includes(geoLockedCountry) ? undefined : byId;
+    if (byId && !byId.storeHidden) return geoLockedCountry && !byId.availableIn?.includes(geoLockedCountry) ? undefined : byId;
     // Geo-locked shoppers never see another market's listing
     if (geoLockedCountry) return undefined;
     if (previewCountry) return getProduct(slug) ?? undefined;
@@ -145,7 +145,7 @@ function ProductPageInner() {
     // product in its own market below. Listings still stay market-scoped.
     // Wait for geo so a visitor is never moved off their own market.
     if (!storageReady || !geoReady) return undefined;
-    return products.find((p) => p.slug === slug && p.availableIn?.length);
+    return products.find((p) => p.slug === slug && p.availableIn?.length && !p.storeHidden);
   }, [getProduct, slug, previewCountry, country, products, storageReady, geoReady, geoLockedCountry]);
 
   const showQtyUpsell = isCodQtyUpsellEnabled(

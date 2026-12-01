@@ -115,6 +115,9 @@ export function isProductAvailableIn(
   country: CountryCode,
   categories: Category[] = []
 ): boolean {
+  // Admin-only products (e.g. ad landing pages) never appear in the storefront
+  if (product.storeHidden) return false;
+
   // Explicit market list on the product
   if (product.availableIn && product.availableIn.length > 0) {
     return product.availableIn.includes(country);

@@ -1,43 +1,43 @@
 import {
   MARKETS,
   SOCKET_WRENCH_ID,
+  priceUSD,
 } from "@/components/socket-wrench/market";
 import type { CountryCode, Product, ProductQtyOffer } from "./types";
 
 /**
- * Catalog entry for the standalone /socket-wrench landing page, so its orders
- * resolve to a real product in the admin. Prices come from MARKETS (the single
- * price list of that page).
+ * Catalog entries for the standalone /socket-wrench landing page, one per
+ * country it sells in, so they are listed under each country section of the
+ * admin. Prices come from MARKETS (the single price list of that page).
  *
- * Deliberately hidden from the storefront: no `availableIn` and a category that
- * is not a country, so isProductAvailableIn() is false everywhere. The landing
- * page itself is served by /socket-wrench, not by the shop.
+ * Senegal keeps the base id (the one the order form sends); the other markets
+ * get a `-xx` suffix. All of them are `storeHidden`: they never appear in the
+ * public storefront, which only reaches this product through /socket-wrench.
  */
-const codes = Object.keys(MARKETS) as CountryCode[];
+const MARKET_CODES = Object.keys(MARKETS) as CountryCode[];
 
-function offerFor(quantity: number): ProductQtyOffer {
-  const marketPrices: Partial<Record<CountryCode, number>> = {};
-  for (const code of codes) {
-    marketPrices[code] = MARKETS[code].packs[quantity - 1].price;
-  }
+function offerFor(code: CountryCode, quantity: number): ProductQtyOffer {
   return {
     quantity,
-    marketPrices,
-    labelAr: quantity === 1 ? "قطعة" : quantity === 2 ? "قطعتان" : `${quantity} قطع`,
+    marketPrices: { [code]: MARKETS[code].packs[quantity - 1].price },
+    labelAr:
+      quantity === 1 ? "قطعة" : quantity === 2 ? "قطعتان" : `${quantity} قطع`,
     labelEn: quantity === 1 ? "1 piece" : `${quantity} pieces`,
     labelFr: quantity === 1 ? "1 pièce" : `${quantity} pièces`,
     popular: quantity === 2,
   };
 }
 
-const unitPrices: Partial<Record<CountryCode, number>> = {};
-for (const code of codes) unitPrices[code] = MARKETS[code].packs[0].price;
-
-export const SOCKET_WRENCH_PRODUCTS: Product[] = [
-  {
-    id: SOCKET_WRENCH_ID,
-    slug: "multi-function-universal-socket-wrench-tool",
-    categoryId: "cat-socket-wrench",
+function productFor(code: CountryCode): Product {
+  const market = MARKETS[code];
+  const suffix = code.toLowerCase();
+  const isBase = code === "SN";
+  return {
+    id: isBase ? SOCKET_WRENCH_ID : `${SOCKET_WRENCH_ID}-${suffix}`,
+    slug: isBase
+      ? "multi-function-universal-socket-wrench-tool"
+      : `multi-function-universal-socket-wrench-tool-${suffix}`,
+    categoryId: `cat-${code}`,
     nameAr: "مفتاح ربط شامل متعدد الوظائف",
     nameEn: "Multi-function universal socket wrench",
     nameFr: "Clé à douille universelle multifonction",
@@ -49,18 +49,21 @@ export const SOCKET_WRENCH_PRODUCTS: Product[] = [
     detailsAr: ["الدفع عند الاستلام"],
     detailsEn: ["Cash on delivery"],
     detailsFr: ["Paiement à la livraison"],
-    // Fallback in USD: Senegal 1-piece price (25,500 XOF at 600 XOF/USD)
-    priceUSD: 42.5,
-    marketPrices: unitPrices,
-    qtyOffers: [1, 2, 3].map(offerFor),
+    priceUSD: priceUSD(market, market.packs[0].price),
+    marketPrices: { [code]: market.packs[0].price },
+    qtyOffers: [1, 2, 3].map((q) => offerFor(code, q)),
+    availableIn: [code],
     images: ["/products/socket-wrench-solution-1-hd.webp"],
     colors: [],
     customColorEnabled: false,
     hideReviews: true,
+    storeHidden: true,
     inStock: true,
     featured: false,
     rating: 0,
     reviewCount: 0,
     createdAt: "2026-12-01T00:00:00.000Z",
-  },
-];
+  };
+}
+
+export const SOCKET_WRENCH_PRODUCTS: Product[] = MARKET_CODES.map(productFor);

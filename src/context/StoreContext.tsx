@@ -1480,7 +1480,7 @@ export function StoreProvider({
     (idOrSlug: string, forCountry?: CountryCode) => {
       const market = forCountry ?? state.country;
       const matches = state.products.filter(
-        (p) => p.id === idOrSlug || p.slug === idOrSlug
+        (p) => (p.id === idOrSlug || p.slug === idOrSlug) && !p.storeHidden
       );
       if (matches.length === 0) return undefined;
       // Exact id always wins (admin preview links use product id)
