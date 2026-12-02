@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { ADMIN_COOKIE, verifyAdminSessionToken } from "@/lib/admin-auth";
 import { isValidCountry } from "@/lib/countries";
 import { isValidCheckoutPhone } from "@/lib/checkout-phone";
+import { appendOrderToSheet } from "@/lib/google-sheets";
 import { sendMetaCapiEvents } from "@/lib/meta-capi";
 import { getCapiTargets } from "@/lib/meta-config";
 import { pixelIdsForCountry } from "@/lib/meta-pixels";
@@ -180,6 +181,8 @@ export async function POST(request: Request) {
       console.error("order not persisted: BLOB_READ_WRITE_TOKEN missing", order.id);
       return NextResponse.json({ ok: false, error: "storage unavailable" }, { status: 503 });
     }
+    // Google Sheets export (one tab per country). Runs after the response, never blocks or fails the order.
+    after(() => appendOrderToSheet(order));
     // Await CAPI briefly — on Vercel, void after return often never runs.
     // Cap wait so a slow Meta never blocks the buyer's confirmation.
     try {

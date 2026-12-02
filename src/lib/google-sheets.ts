@@ -1,0 +1,152 @@
+import { getCountry } from "./countries";
+import { convertFromUSD } from "./currency";
+import type { Order } from "./types";
+
+/**
+ * Sends every order to a Google Apps Script Web App (a webhook that writes to a
+ * Google Sheet). No Google Cloud credentials are needed.
+ *
+ *  GOOGLE_SHEETS_WEBHOOK_URL  the Web App URL (https://script.google.com/macros/s/.../exec)
+ *
+ * The script (docs/google-sheets-webhook.gs) routes each order to its country tab
+ * ("SN - Senegal", ...) and to "All orders", creating tabs and headers on demand.
+ * Nothing here ever throws: a Sheets problem must never fail an order.
+ */
+
+const ALL_ORDERS_TAB = "All orders";
+
+export const ORDER_SHEET_HEADERS = [
+  "Date (UTC)",
+  "Order ID",
+  "Country code",
+  "Country",
+  "Customer",
+  "Phone",
+  "City",
+  "State / region",
+  "Address",
+  "Neighborhood / district",
+  "Postal code",
+  "Notes",
+  "Products",
+  "Pieces",
+  "Total (local)",
+  "Currency",
+  "Total (USD)",
+  "Status",
+  "Language",
+  "Payment",
+];
+const WEBHOOK_TIMEOUT_MS = 15000;
+
+export function readWebhookUrl(
+  env: Record<string, string | undefined> = process.env
+): string | null {
+  const url = env.GOOGLE_SHEETS_WEBHOOK_URL?.trim();
+  return url && /^https:\/\//.test(url) ? url : null;
+}
+
+/** Sheet tab names: max 100 chars, none of [ ] * ? : / \ */
+export function tabNameForCountry(code: string): string {
+  const info = getCountry(code);
+  const name = `${info.code} - ${info.nameEn}`.replace(/[\[\]*?:/\\]/g, " ");
+  return name.slice(0, 100).trim();
+}
+
+type NameLookup = (productId: string) => string | undefined;
+
+/** Product names written in the sheet instead of the catalog name. */
+export const SHEET_PRODUCT_NAMES: Record<string, string> = {
+  // Tanzania: the transparent bag is called "Bag transparent" in the sheet.
+  "prod-storage-organizer-tz": "Bag transparent",
+};
+
+async function seedNameLookup(): Promise<NameLookup> {
+  try {
+    const { SEED_PRODUCTS } = await import("./seed");
+    const byId = new Map(SEED_PRODUCTS.map((p) => [p.id, p.nameEn || p.nameFr || p.nameAr]));
+    return (id) => SHEET_PRODUCT_NAMES[id] ?? byId.get(id);
+  } catch {
+    return (id) => SHEET_PRODUCT_NAMES[id];
+  }
+}
+
+/** One spreadsheet row for an order (exported for tests). */
+export function orderToRow(
+  order: Order,
+  productName: NameLookup = (id) => SHEET_PRODUCT_NAMES[id]
+) {
+  const c = order.customer;
+  const country = getCountry(order.country);
+  const pieces = order.items.reduce((n, i) => n + i.quantity, 0);
+  const localTotal = Math.round(convertFromUSD(order.totalUSD, order.currency) * 100) / 100;
+  const products = order.items
+    .map((i) => `${productName(i.productId) ?? i.productId} × ${i.quantity}`)
+    .join("; ");
+  return [
+    order.createdAt,
+    order.id,
+    order.country,
+    country.nameEn,
+    c.name,
+    c.phone,
+    c.city,
+    c.state ?? "",
+    c.address,
+    [c.neighborhood, c.district].filter(Boolean).join(" / "),
+    c.postalCode ?? "",
+    c.notes ?? "",
+    products,
+    pieces,
+    localTotal,
+    order.currency,
+    Math.round(order.totalUSD * 100) / 100,
+    order.status,
+    order.locale,
+    order.paymentMethod,
+  ];
+}
+
+/** Posts the order to the Apps Script webhook. Never throws. */
+export async function appendOrderToSheet(order: Order): Promise<boolean> {
+  const url = readWebhookUrl();
+  if (!url) return false;
+  try {
+    const row = orderToRow(order, await seedNameLookup());
+    const payload = {
+      headers: ORDER_SHEET_HEADERS,
+      row,
+      tab: tabNameForCountry(order.country),
+      allOrdersTab: ALL_ORDERS_TAB,
+      // Flat fields, for scripts that prefer named values.
+      timestamp: order.createdAt,
+      orderId: order.id,
+      country: order.country,
+      countryName: getCountry(order.country).nameEn,
+      productName: row[12],
+      quantity: row[13],
+      totalPrice: row[14],
+      currency: order.currency,
+      customerName: order.customer.name,
+      phone: order.customer.phone,
+      city: order.customer.city,
+      address: order.customer.address,
+    };
+    const res = await fetch(url, {
+      method: "POST",
+      // text/plain avoids a CORS preflight; Apps Script reads the raw body.
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow",
+      signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+    });
+    const text = await res.text();
+    if (!res.ok || !/"status"\s*:\s*"success"/.test(text)) {
+      throw new Error(`webhook ${res.status} ${text.slice(0, 200)}`);
+    }
+    return true;
+  } catch (err) {
+    console.error("google sheets order export failed", order.id, err);
+    return false;
+  }
+}

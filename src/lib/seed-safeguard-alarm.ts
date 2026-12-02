@@ -280,18 +280,26 @@ export const SAFEGUARD_ALARM_PRODUCTS: Product[] = [
           country === "UG" ? 130000 : country === "CM" ? 19900 : convertKenyaPrice(3899, country),
       },
       marketComparePrices: { [country]: convertKenyaPrice(5000, country) },
-      qtyOffers: [
-        { quantity: 1, discountPercent: 0 },
-        {
-          quantity: 2,
-          marketPrices: { [country]: country === "CM" ? 35820 : convertKenyaPrice(7000, country) },
-          popular: true,
-        },
-        {
-          quantity: 3,
-          marketPrices: { [country]: country === "CM" ? 47760 : convertKenyaPrice(9350, country) },
-        },
-      ],
+      qtyOffers:
+        country === "UG"
+          ? [
+              // Uganda: 1 piece 130,000; 2 pieces -10%; 3 pieces -20%.
+              { quantity: 1, discountPercent: 0 },
+              { quantity: 2, discountPercent: 10, popular: true },
+              { quantity: 3, discountPercent: 20 },
+            ]
+          : [
+              { quantity: 1, discountPercent: 0 },
+              {
+                quantity: 2,
+                marketPrices: { [country]: country === "CM" ? 35820 : convertKenyaPrice(7000, country) },
+                popular: true,
+              },
+              {
+                quantity: 3,
+                marketPrices: { [country]: country === "CM" ? 47760 : convertKenyaPrice(9350, country) },
+              },
+            ],
     };
   }),
 ];

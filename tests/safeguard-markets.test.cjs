@@ -21,7 +21,7 @@ const { convertFromUSD } = require("../src/lib/currency.ts");
 test("SafeGuard is priced and isolated correctly in all five markets", () => {
   const expected = {
     KE: [3899, 5000, 7000, 9350],
-    UG: [130000, 142857, 200000, 267143],
+    UG: [130000, 142857, 234000, 312000],
     TZ: [79786, 102317, 143243, 191332],
     ZM: [828, 1062, 1486, 1986],
     CM: [19900, 23166, 35820, 47760],

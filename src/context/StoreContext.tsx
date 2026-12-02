@@ -308,6 +308,13 @@ const SEED_CONTENT_IDS = {
     /^prod-screwdriver-(ly|lb)$/i.test(id),
 };
 
+/**
+ * Products whose seed prices and offers always win over a saved catalog:
+ * older saved copies would otherwise keep showing superseded prices.
+ */
+const SEED_PRICING_AUTHORITATIVE =
+  /^prod-(storage-organizer|safeguard-alarm)-ug$|^prod-test-organizer-/i;
+
 function mergeProductsWithSeed(stored: Product[] | undefined): Product[] {
   if (!stored?.length) return cloneSeedProducts();
   const allowedCats = new Set(SEED_CATEGORIES.map((c) => c.id));
@@ -319,8 +326,16 @@ function mergeProductsWithSeed(stored: Product[] | undefined): Product[] {
     /^prod-retrolab-(ma|sa|ae|om|iq|ly|lb)$/i;
   const elevadorPerMarket = /^prod-mattress-lifter-([a-z]{2})$/i;
   const merged: Product[] = stored
-    .map((p): Product => {
-      const seed = seedById.get(p.id);
+    .map((stored): Product => {
+      const seed = seedById.get(stored.id);
+      const p: Product =
+        seed && SEED_PRICING_AUTHORITATIVE.test(stored.id)
+          ? {
+              ...stored,
+              marketPrices: { ...stored.marketPrices, ...seed.marketPrices },
+              qtyOffers: seed.qtyOffers?.map((offer) => ({ ...offer })),
+            }
+          : stored;
       if (!seed) {
         return {
           ...p,
