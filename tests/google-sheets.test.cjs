@@ -40,6 +40,19 @@ test("webhook url is read from env, https only", () => {
   );
 });
 
+test("a country with its own webhook uses it instead of the general one", () => {
+  const env = {
+    GOOGLE_SHEETS_WEBHOOK_URL: "https://script.google.com/macros/s/all/exec",
+    GOOGLE_SHEETS_WEBHOOK_URL_TZ: "https://script.google.com/macros/s/tz/exec",
+  };
+  assert.equal(sheets.readWebhookUrl(env, "TZ"), "https://script.google.com/macros/s/tz/exec");
+  assert.equal(sheets.readWebhookUrl(env, "KE"), "https://script.google.com/macros/s/all/exec");
+  assert.equal(
+    sheets.readWebhookUrl({ GOOGLE_SHEETS_WEBHOOK_URL_TZ: env.GOOGLE_SHEETS_WEBHOOK_URL_TZ }, "KE"),
+    null
+  );
+});
+
 test("tab names are per country and valid for Google Sheets", () => {
   assert.equal(sheets.tabNameForCountry("CI"), "CI - Côte d’Ivoire");
   assert.equal(sheets.tabNameForCountry("CD").includes(":"), false);

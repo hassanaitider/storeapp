@@ -40,9 +40,14 @@ export const ORDER_SHEET_HEADERS = [
 const WEBHOOK_TIMEOUT_MS = 15000;
 
 export function readWebhookUrl(
-  env: Record<string, string | undefined> = process.env
+  env: Record<string, string | undefined> = process.env,
+  country?: string
 ): string | null {
-  const url = env.GOOGLE_SHEETS_WEBHOOK_URL?.trim();
+  // A country with its own sheet (GOOGLE_SHEETS_WEBHOOK_URL_TZ, ...) goes there only.
+  const own = country
+    ? env[`GOOGLE_SHEETS_WEBHOOK_URL_${country.toUpperCase()}`]?.trim()
+    : undefined;
+  const url = own || env.GOOGLE_SHEETS_WEBHOOK_URL?.trim();
   return url && /^https:\/\//.test(url) ? url : null;
 }
 
@@ -109,7 +114,7 @@ export function orderToRow(
 
 /** Posts the order to the Apps Script webhook. Never throws. */
 export async function appendOrderToSheet(order: Order): Promise<boolean> {
-  const url = readWebhookUrl();
+  const url = readWebhookUrl(process.env, order.country);
   if (!url) return false;
   try {
     const row = orderToRow(order, await seedNameLookup());
@@ -124,6 +129,7 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
       country: order.country,
       countryName: getCountry(order.country).nameEn,
       productName: row[12],
+      store: "Cargolf",
       quantity: row[13],
       totalPrice: row[14],
       currency: order.currency,
