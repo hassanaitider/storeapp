@@ -40,7 +40,7 @@ function doPost(e) {
       safe(data.address || ""),
       data.quantity || "",
       data.totalPrice || "",
-      data.store || "Cargolf"
+      data.store || "cargolf.net"
     ]]);
     return json_({ status: "success" });
   } catch (err) {

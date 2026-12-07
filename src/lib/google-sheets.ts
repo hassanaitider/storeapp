@@ -129,7 +129,7 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
       country: order.country,
       countryName: getCountry(order.country).nameEn,
       productName: row[12],
-      store: "Cargolf",
+      store: "cargolf.net",
       quantity: row[13],
       totalPrice: row[14],
       currency: order.currency,
