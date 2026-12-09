@@ -53,6 +53,15 @@ test("a country with its own webhook uses it instead of the general one", () => 
   );
 });
 
+test("Côte d'Ivoire orders use GOOGLE_SHEETS_WEBHOOK_URL_CIV", () => {
+  const env = {
+    GOOGLE_SHEETS_WEBHOOK_URL: "https://script.google.com/macros/s/all/exec",
+    GOOGLE_SHEETS_WEBHOOK_URL_CIV: "https://script.google.com/macros/s/civ/exec",
+  };
+  assert.equal(sheets.readWebhookUrl(env, "CI"), "https://script.google.com/macros/s/civ/exec");
+  assert.equal(sheets.readWebhookUrl(env, "SN"), "https://script.google.com/macros/s/all/exec");
+});
+
 test("tab names are per country and valid for Google Sheets", () => {
   assert.equal(sheets.tabNameForCountry("CI"), "CI - Côte d’Ivoire");
   assert.equal(sheets.tabNameForCountry("CD").includes(":"), false);
@@ -98,6 +107,10 @@ test("order is posted as JSON to the webhook", async () => {
   assert.equal(body.tab, "CI - Côte d’Ivoire");
   assert.equal(body.quantity, 2);
   assert.equal(body.customerName, "Awa Koné");
+  assert.equal(body.order_id, "ord-test-1");
+  assert.equal(body.name, "Awa Koné");
+  assert.equal(typeof body.total_price, "number");
+  assert.ok(body.product_sku);
   assert.equal(body.city, "Abidjan");
 });
 

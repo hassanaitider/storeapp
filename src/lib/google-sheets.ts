@@ -44,8 +44,13 @@ export function readWebhookUrl(
   country?: string
 ): string | null {
   // A country with its own sheet (GOOGLE_SHEETS_WEBHOOK_URL_TZ, ...) goes there only.
-  const own = country
-    ? env[`GOOGLE_SHEETS_WEBHOOK_URL_${country.toUpperCase()}`]?.trim()
+  const cc = country?.toUpperCase();
+  const own = cc
+    ? (
+        env[`GOOGLE_SHEETS_WEBHOOK_URL_${cc}`] ||
+        // Côte d'Ivoire is also accepted as _CIV.
+        (cc === "CI" ? env.GOOGLE_SHEETS_WEBHOOK_URL_CIV : undefined)
+      )?.trim()
     : undefined;
   const url = own || env.GOOGLE_SHEETS_WEBHOOK_URL?.trim();
   return url && /^https:\/\//.test(url) ? url : null;
@@ -137,6 +142,11 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
       phone: order.customer.phone,
       city: order.customer.city,
       address: order.customer.address,
+      // snake_case names, for the ColiSwift (Côte d'Ivoire) script.
+      order_id: order.id,
+      product_sku: row[12],
+      name: order.customer.name,
+      total_price: row[14],
     };
     const res = await fetch(url, {
       method: "POST",
