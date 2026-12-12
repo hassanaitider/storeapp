@@ -39,6 +39,10 @@ export const ORDER_SHEET_HEADERS = [
 ];
 const WEBHOOK_TIMEOUT_MS = 15000;
 
+const COUNTRY_ENV_ALIASES: Record<string, string> = { CI: "CIV", ZM: "ZMB" };
+/** Countries whose script expects exactly the 8 ColiSwift keys. */
+const EXACT_KEYS_COUNTRIES = new Set(["CI", "ZM"]);
+
 export function readWebhookUrl(
   env: Record<string, string | undefined> = process.env,
   country?: string
@@ -48,8 +52,10 @@ export function readWebhookUrl(
   const own = cc
     ? (
         env[`GOOGLE_SHEETS_WEBHOOK_URL_${cc}`] ||
-        // Côte d'Ivoire is also accepted as _CIV.
-        (cc === "CI" ? env.GOOGLE_SHEETS_WEBHOOK_URL_CIV : undefined)
+        // Also accepted under the 3-letter names: Côte d'Ivoire _CIV, Zambia _ZMB.
+        (COUNTRY_ENV_ALIASES[cc]
+          ? env[`GOOGLE_SHEETS_WEBHOOK_URL_${COUNTRY_ENV_ALIASES[cc]}`]
+          : undefined)
       )?.trim()
     : undefined;
   const url = own || env.GOOGLE_SHEETS_WEBHOOK_URL?.trim();
@@ -143,9 +149,9 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
       city: order.customer.city,
       address: order.customer.address,
     };
-    // Côte d'Ivoire goes to ColiSwift, which expects exactly these keys.
+    // Côte d'Ivoire and Zambia scripts expect exactly these keys.
     const payload =
-      order.country === "CI"
+      EXACT_KEYS_COUNTRIES.has(order.country)
         ? {
             order_id: order.id,
             product_sku: row[12],

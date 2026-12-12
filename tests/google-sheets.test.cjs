@@ -135,6 +135,36 @@ test("Côte d'Ivoire orders are posted with exactly the ColiSwift keys", async (
   assert.equal(typeof call.body.price, "number");
 });
 
+test("Zambia orders use GOOGLE_SHEETS_WEBHOOK_URL_ZMB with the 8 keys, others unaffected", async () => {
+  const env = {
+    GOOGLE_SHEETS_WEBHOOK_URL_ZMB: "https://script.google.com/macros/s/zmb/exec",
+    GOOGLE_SHEETS_WEBHOOK_URL_CIV: "https://script.google.com/macros/s/civ/exec",
+    GOOGLE_SHEETS_WEBHOOK_URL_TZ: "https://script.google.com/macros/s/tz/exec",
+  };
+  assert.equal(sheets.readWebhookUrl(env, "ZM"), "https://script.google.com/macros/s/zmb/exec");
+  assert.equal(sheets.readWebhookUrl(env, "CI"), "https://script.google.com/macros/s/civ/exec");
+  assert.equal(sheets.readWebhookUrl(env, "TZ"), "https://script.google.com/macros/s/tz/exec");
+  assert.equal(sheets.readWebhookUrl(env, "KE"), null);
+
+  process.env.GOOGLE_SHEETS_WEBHOOK_URL_ZMB = env.GOOGLE_SHEETS_WEBHOOK_URL_ZMB;
+  let call;
+  const realFetch = global.fetch;
+  global.fetch = async (url, init = {}) => {
+    call = { url: String(url), body: JSON.parse(init.body) };
+    return new Response(JSON.stringify({ status: "success" }));
+  };
+  try {
+    assert.equal(await sheets.appendOrderToSheet({ ...order, country: "ZM", currency: "ZMW" }), true);
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.GOOGLE_SHEETS_WEBHOOK_URL_ZMB;
+  }
+  assert.equal(call.url, env.GOOGLE_SHEETS_WEBHOOK_URL_ZMB);
+  assert.deepEqual(Object.keys(call.body).sort(), [
+    "address", "city", "customer_name", "order_id", "phone", "price", "product_sku", "quantity",
+  ]);
+});
+
 test("a failing webhook never throws", async () => {
   process.env.GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/abc/exec";
   const realFetch = global.fetch;
