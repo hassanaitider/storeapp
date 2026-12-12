@@ -93,7 +93,7 @@ test("order is posted as JSON to the webhook", async () => {
   };
   let ok;
   try {
-    ok = await sheets.appendOrderToSheet(order);
+    ok = await sheets.appendOrderToSheet({ ...order, country: "SN", currency: "XOF" });
   } finally {
     global.fetch = realFetch;
     delete process.env.GOOGLE_SHEETS_WEBHOOK_URL;
@@ -103,15 +103,36 @@ test("order is posted as JSON to the webhook", async () => {
   assert.equal(calls[0].init.method, "POST");
   const body = JSON.parse(calls[0].init.body);
   assert.equal(body.orderId, "ord-test-1");
-  assert.equal(body.country, "CI");
-  assert.equal(body.tab, "CI - Côte d’Ivoire");
+  assert.equal(body.country, "SN");
+  assert.equal(body.tab, "SN - Senegal");
   assert.equal(body.quantity, 2);
   assert.equal(body.customerName, "Awa Koné");
-  assert.equal(body.order_id, "ord-test-1");
-  assert.equal(body.name, "Awa Koné");
-  assert.equal(typeof body.total_price, "number");
-  assert.ok(body.product_sku);
+
   assert.equal(body.city, "Abidjan");
+});
+
+test("Côte d'Ivoire orders are posted with exactly the ColiSwift keys", async () => {
+  process.env.GOOGLE_SHEETS_WEBHOOK_URL_CIV = "https://script.google.com/macros/s/civ/exec";
+  let call;
+  const realFetch = global.fetch;
+  global.fetch = async (url, init = {}) => {
+    call = { url: String(url), body: JSON.parse(init.body) };
+    return new Response(JSON.stringify({ status: "success" }));
+  };
+  try {
+    assert.equal(await sheets.appendOrderToSheet(order), true);
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.GOOGLE_SHEETS_WEBHOOK_URL_CIV;
+  }
+  assert.equal(call.url, "https://script.google.com/macros/s/civ/exec");
+  assert.deepEqual(Object.keys(call.body).sort(), [
+    "address", "city", "customer_name", "order_id", "phone", "price", "product_sku", "quantity",
+  ]);
+  assert.equal(call.body.order_id, "ord-test-1");
+  assert.equal(call.body.customer_name, "Awa Koné");
+  assert.equal(call.body.quantity, 2);
+  assert.equal(typeof call.body.price, "number");
 });
 
 test("a failing webhook never throws", async () => {

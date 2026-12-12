@@ -6,11 +6,12 @@
  * Put the /exec URL in GOOGLE_SHEETS_WEBHOOK_URL_TZ (Vercel, Production).
  *
  * Only Tanzania orders are accepted; any other country is ignored.
- * Columns of the "orders" tab: Order ID, Product Skus, Customer name, Phone number,
- * City, Address, quantities, Total prices, Store.
+ * Columns of the "orders" tab: Order ID (always empty), Product Skus (always "SAC 2 9603"),
+ * Customer name, Phone number, City, Address, quantities (number only), Total prices, Store.
  */
 
 var TAB = "orders";
+var TZ_SKU = "SAC 2 9603"; // Product Skus: same SKU on every Tanzania order
 var HEADERS = ["Order ID", "Product Skus", "Customer name", "Phone number", "City",
                "Address", "quantities", "Total prices", "Store"];
 
@@ -32,13 +33,13 @@ function doPost(e) {
       return typeof v === "string" && /^[=+\-@]/.test(v) && v !== data.phone ? "'" + v : v;
     };
     sheet.getRange(lastRow, 1, 1, HEADERS.length).setValues([[
-      data.orderId || "",
-      safe(data.productName || ""),
+      "", // Order ID: left empty
+      TZ_SKU,
       safe(data.customerName || ""),
       data.phone || "",
       safe(data.city || ""),
       safe(data.address || ""),
-      data.quantity || "",
+      Number(data.quantity) || "",
       data.totalPrice || "",
       data.store || "cargolf.net"
     ]]);

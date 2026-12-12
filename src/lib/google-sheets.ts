@@ -123,7 +123,7 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
   if (!url) return false;
   try {
     const row = orderToRow(order, await seedNameLookup());
-    const payload = {
+    const generalPayload = {
       headers: ORDER_SHEET_HEADERS,
       row,
       tab: tabNameForCountry(order.country),
@@ -142,12 +142,21 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
       phone: order.customer.phone,
       city: order.customer.city,
       address: order.customer.address,
-      // snake_case names, for the ColiSwift (Côte d'Ivoire) script.
-      order_id: order.id,
-      product_sku: row[12],
-      name: order.customer.name,
-      total_price: row[14],
     };
+    // Côte d'Ivoire goes to ColiSwift, which expects exactly these keys.
+    const payload =
+      order.country === "CI"
+        ? {
+            order_id: order.id,
+            product_sku: row[12],
+            customer_name: order.customer.name,
+            phone: order.customer.phone,
+            city: order.customer.city,
+            address: order.customer.address,
+            quantity: row[13],
+            price: row[14],
+          }
+        : generalPayload;
     const res = await fetch(url, {
       method: "POST",
       // text/plain avoids a CORS preflight; Apps Script reads the raw body.
