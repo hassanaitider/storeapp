@@ -166,6 +166,30 @@ test("Zambia orders use GOOGLE_SHEETS_WEBHOOK_URL_ZMB with the 8 keys, others un
   ]);
 });
 
+test("Zambia: a script error is retried once with coliswift_sent false", async () => {
+  process.env.GOOGLE_SHEETS_WEBHOOK_URL_ZMB = "https://script.google.com/macros/s/zmb/exec";
+  const bodies = [];
+  const realFetch = global.fetch;
+  const realLog = console.log;
+  console.log = () => {};
+  global.fetch = async (url, init = {}) => {
+    bodies.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ status: bodies.length === 1 ? "error" : "success" }));
+  };
+  let ok;
+  try {
+    ok = await sheets.appendOrderToSheet({ ...order, country: "ZM", currency: "ZMW" });
+  } finally {
+    global.fetch = realFetch;
+    console.log = realLog;
+    delete process.env.GOOGLE_SHEETS_WEBHOOK_URL_ZMB;
+  }
+  assert.equal(ok, true);
+  assert.equal(bodies.length, 2);
+  assert.equal("coliswift_sent" in bodies[0], false);
+  assert.equal(bodies[1].coliswift_sent, false);
+});
+
 test("a failing webhook never throws", async () => {
   process.env.GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/abc/exec";
   const realFetch = global.fetch;

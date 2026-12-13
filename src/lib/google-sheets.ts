@@ -168,18 +168,33 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
             price: row[14],
           }
         : generalPayload;
-    const res = await fetch(url, {
-      method: "POST",
-      // text/plain avoids a CORS preflight; Apps Script reads the raw body.
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
-      redirect: "follow",
-      signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
-    });
-    const text = await res.text();
-    if (!res.ok || !/"status"\s*:\s*"success"/.test(text)) {
-      throw new Error(`webhook ${res.status} ${text.slice(0, 200)}`);
+    const post = async (body: object) => {
+      const res = await fetch(url, {
+        method: "POST",
+        // text/plain avoids a CORS preflight; Apps Script reads the raw body.
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body),
+        redirect: "follow",
+        signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+      });
+      const text = await res.text();
+      return {
+        ok: res.ok && /"status"\s*:\s*"success"/.test(text),
+        retryable: res.status >= 500 || (res.ok && /"status"\s*:\s*"error"/.test(text)),
+        detail: `${res.status} ${text.slice(0, 200)}`,
+      };
+    };
+
+    let result = await post(payload);
+    if (!result.ok && result.retryable && EXACT_KEYS_COUNTRIES.has(order.country)) {
+      // The script reported an error (nothing written): try once more and tell it
+      // that the first send failed.
+      result = await post({ ...payload, coliswift_sent: false });
     }
+    if (EXACT_KEYS_COUNTRIES.has(order.country)) {
+      console.log("coliswift_sent", order.id, order.country, result.ok);
+    }
+    if (!result.ok) throw new Error(`webhook ${result.detail}`);
     return true;
   } catch (err) {
     console.error("google sheets order export failed", order.id, err);
