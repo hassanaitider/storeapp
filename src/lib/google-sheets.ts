@@ -167,7 +167,24 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
     };
     // Côte d'Ivoire and Zambia scripts expect exactly these keys.
     const payload =
-      EXACT_KEYS_COUNTRIES.has(order.country)
+      order.country === "CI"
+        ? {
+            // ColiSwift CIV template, columns A→K in this exact order.
+            external_id: order.id,
+            product_reference: productNames,
+            customer_name: order.customer.name,
+            customer_phone: order.customer.phone,
+            customer_address: [order.customer.city, order.customer.address]
+              .filter(Boolean)
+              .join(", "),
+            price: row[14],
+            country: getCountry(order.country).nameEn,
+            quantity: row[13],
+            variant: "",
+            variants_sku: "",
+            status: "new",
+          }
+        : EXACT_KEYS_COUNTRIES.has(order.country)
         ? {
             order_id: order.id,
             product_sku: productNames,

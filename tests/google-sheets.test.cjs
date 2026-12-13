@@ -76,7 +76,7 @@ test("Côte d'Ivoire organizer is never sent as the test product", async () => {
     global.fetch = realFetch;
     delete process.env.GOOGLE_SHEETS_WEBHOOK_URL_CIV;
   }
-  assert.equal(body.product_sku, "Transparent Organizer Bag");
+  assert.equal(body.product_reference, "Transparent Organizer Bag");
   assert.equal(sheets.orderToRow(order)[12], "Transparent Organizer Bag × 2");
 });
 
@@ -144,14 +144,16 @@ test("Côte d'Ivoire orders are posted with exactly the ColiSwift keys", async (
     delete process.env.GOOGLE_SHEETS_WEBHOOK_URL_CIV;
   }
   assert.equal(call.url, "https://script.google.com/macros/s/civ/exec");
-  assert.deepEqual(Object.keys(call.body).sort(), [
-    "address", "city", "customer_name", "order_id", "phone", "price", "product_sku", "quantity",
+  // ColiSwift CIV template A→K, in this exact order.
+  assert.deepEqual(Object.keys(call.body), [
+    "external_id", "product_reference", "customer_name", "customer_phone", "customer_address",
+    "price", "country", "quantity", "variant", "variants_sku", "status",
   ]);
-  assert.equal(call.body.order_id, "ord-test-1");
+  assert.equal(call.body.external_id, "ord-test-1");
   assert.equal(call.body.customer_name, "Awa Koné");
   assert.equal(call.body.quantity, 2);
   assert.equal(typeof call.body.price, "number");
-  assert.equal(call.body.product_sku.includes("×"), false, "SKU has no quantity suffix");
+  assert.equal(call.body.product_reference.includes("×"), false, "no quantity suffix");
 });
 
 test("Zambia orders use GOOGLE_SHEETS_WEBHOOK_URL_ZMB with the 8 keys, others unaffected", async () => {
