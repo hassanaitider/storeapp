@@ -62,6 +62,24 @@ test("Côte d'Ivoire orders use GOOGLE_SHEETS_WEBHOOK_URL_CIV", () => {
   assert.equal(sheets.readWebhookUrl(env, "SN"), "https://script.google.com/macros/s/all/exec");
 });
 
+test("Côte d'Ivoire organizer is never sent as the test product", async () => {
+  process.env.GOOGLE_SHEETS_WEBHOOK_URL_CIV = "https://script.google.com/macros/s/civ/exec";
+  let body;
+  const realFetch = global.fetch;
+  global.fetch = async (url, init = {}) => {
+    body = JSON.parse(init.body);
+    return new Response(JSON.stringify({ status: "success" }));
+  };
+  try {
+    await sheets.appendOrderToSheet(order);
+  } finally {
+    global.fetch = realFetch;
+    delete process.env.GOOGLE_SHEETS_WEBHOOK_URL_CIV;
+  }
+  assert.equal(body.product_sku, "Transparent Organizer Bag");
+  assert.equal(sheets.orderToRow(order)[12], "Transparent Organizer Bag × 2");
+});
+
 test("tab names are per country and valid for Google Sheets", () => {
   assert.equal(sheets.tabNameForCountry("CI"), "CI - Côte d’Ivoire");
   assert.equal(sheets.tabNameForCountry("CD").includes(":"), false);

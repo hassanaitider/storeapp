@@ -72,6 +72,17 @@ export function tabNameForCountry(code: string): string {
 type NameLookup = (productId: string) => string | undefined;
 
 /** Product names written in the sheet instead of the catalog name. */
+export const TRANSPARENT_BAG_NAME = "Transparent Organizer Bag";
+
+/**
+ * The French-market organizer page is stored as "Test Organizer" (prod-test-organizer-xx):
+ * never send that test name, it is the transparent organizer bag.
+ */
+function sheetProductName(id: string): string | undefined {
+  if (/^prod-test-organizer-/i.test(id)) return TRANSPARENT_BAG_NAME;
+  return SHEET_PRODUCT_NAMES[id];
+}
+
 export const SHEET_PRODUCT_NAMES: Record<string, string> = {
   // Tanzania: the transparent bag is called "Bag transparent" in the sheet.
   "prod-storage-organizer-tz": "Bag transparent",
@@ -81,16 +92,16 @@ async function seedNameLookup(): Promise<NameLookup> {
   try {
     const { SEED_PRODUCTS } = await import("./seed");
     const byId = new Map(SEED_PRODUCTS.map((p) => [p.id, p.nameEn || p.nameFr || p.nameAr]));
-    return (id) => SHEET_PRODUCT_NAMES[id] ?? byId.get(id);
+    return (id) => sheetProductName(id) ?? byId.get(id);
   } catch {
-    return (id) => SHEET_PRODUCT_NAMES[id];
+    return (id) => sheetProductName(id);
   }
 }
 
 /** One spreadsheet row for an order (exported for tests). */
 export function orderToRow(
   order: Order,
-  productName: NameLookup = (id) => SHEET_PRODUCT_NAMES[id]
+  productName: NameLookup = (id) => sheetProductName(id)
 ) {
   const c = order.customer;
   const country = getCountry(order.country);
