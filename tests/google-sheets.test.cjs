@@ -133,6 +133,7 @@ test("Côte d'Ivoire orders are posted with exactly the ColiSwift keys", async (
   assert.equal(call.body.customer_name, "Awa Koné");
   assert.equal(call.body.quantity, 2);
   assert.equal(typeof call.body.price, "number");
+  assert.equal(call.body.product_sku.includes("×"), false, "SKU has no quantity suffix");
 });
 
 test("Zambia orders use GOOGLE_SHEETS_WEBHOOK_URL_ZMB with the 8 keys, others unaffected", async () => {

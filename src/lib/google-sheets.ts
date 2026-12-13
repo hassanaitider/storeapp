@@ -128,7 +128,12 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
   const url = readWebhookUrl(process.env, order.country);
   if (!url) return false;
   try {
-    const row = orderToRow(order, await seedNameLookup());
+    const nameOf = await seedNameLookup();
+    const row = orderToRow(order, nameOf);
+    // Plain product name(s), without the "× quantity" suffix of the sheet row.
+    const productNames = Array.from(
+      new Set(order.items.map((i) => nameOf(i.productId) ?? i.productId))
+    ).join("; ");
     const generalPayload = {
       headers: ORDER_SHEET_HEADERS,
       row,
@@ -154,7 +159,7 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
       EXACT_KEYS_COUNTRIES.has(order.country)
         ? {
             order_id: order.id,
-            product_sku: row[12],
+            product_sku: productNames,
             customer_name: order.customer.name,
             phone: order.customer.phone,
             city: order.customer.city,
