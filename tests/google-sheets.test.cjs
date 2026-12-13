@@ -76,7 +76,7 @@ test("Côte d'Ivoire organizer is never sent as the test product", async () => {
     global.fetch = realFetch;
     delete process.env.GOOGLE_SHEETS_WEBHOOK_URL_CIV;
   }
-  assert.equal(body.product_reference, "Transparent Organizer Bag");
+  assert.equal(body.product_reference, "TRA-YLIB");
   assert.equal(sheets.orderToRow(order)[12], "Transparent Organizer Bag × 2");
 });
 
@@ -152,8 +152,12 @@ test("Côte d'Ivoire orders are posted with exactly the ColiSwift keys", async (
   assert.equal(call.body.external_id, "ord-test-1");
   assert.equal(call.body.customer_name, "Awa Koné");
   assert.equal(call.body.quantity, 2);
-  assert.equal(typeof call.body.price, "number");
-  assert.equal(call.body.product_reference.includes("×"), false, "no quantity suffix");
+  assert.equal(Number.isInteger(call.body.price), true);
+  assert.equal(call.body.product_reference, "TRA-YLIB");
+  assert.equal(call.body.country, "Côte d'Ivoire");
+  assert.equal(call.body.variant, "");
+  assert.equal(call.body.variants_sku, "");
+  assert.equal(call.body.status, "Sent");
 });
 
 test("Zambia orders use GOOGLE_SHEETS_WEBHOOK_URL_ZMB with the 8 keys, others unaffected", async () => {

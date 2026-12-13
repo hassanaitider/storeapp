@@ -171,18 +171,19 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
         ? {
             // ColiSwift CIV template, columns A→K in this exact order.
             external_id: order.id,
-            product_reference: productNames,
+            product_reference: "TRA-YLIB",
             customer_name: order.customer.name,
             customer_phone: order.customer.phone,
             customer_address: [order.customer.city, order.customer.address]
               .filter(Boolean)
               .join(", "),
-            price: row[14],
-            country: getCountry(order.country).nameEn,
+            // XOF has no decimals: whole francs only (22000, never 22002.x).
+            price: Math.round(Number(row[14])),
+            country: "Côte d'Ivoire",
             quantity: row[13],
             variant: "",
             variants_sku: "",
-            status: "new",
+            status: "Sent",
           }
         : EXACT_KEYS_COUNTRIES.has(order.country)
         ? {
