@@ -1,4 +1,4 @@
-import { dropPendingPurchase, markOrderSaved } from "./fb";
+import { dropPendingPurchase, getFbpFbc, markOrderSaved } from "./fb";
 import type { Order } from "./types";
 
 const QUEUE_KEY = "smartshop.pendingOrders";
@@ -8,18 +8,12 @@ type QueuedOrder = Order & {
   metaPixel?: { fbp?: string; fbc?: string; eventSourceUrl?: string };
 };
 
-function readCookie(name: string): string | undefined {
-  if (typeof document === "undefined") return undefined;
-  const match = document.cookie.match(
-    new RegExp(`(?:^|; )${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}=([^;]*)`)
-  );
-  return match?.[1] ? decodeURIComponent(match[1]) : undefined;
-}
-
 function metaFromBrowser(): QueuedOrder["metaPixel"] {
+  // getFbpFbc also builds _fbc from ?fbclid= when the cookie is missing.
+  const { fbp, fbc } = getFbpFbc();
   return {
-    fbp: readCookie("_fbp"),
-    fbc: readCookie("_fbc"),
+    fbp,
+    fbc,
     eventSourceUrl: typeof window !== "undefined" ? window.location.href : undefined,
   };
 }
