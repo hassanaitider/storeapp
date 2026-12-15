@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { CountryCode } from "@/lib/types";
+import { getFbpFbc, markOrderSaved, trackPurchase } from "@/lib/fb";
 
 import {
   MARKETS,
@@ -66,11 +67,16 @@ export function OrderForm({
     setBusy(true);
     try {
       if (!DRY_RUN) {
+        // One id shared by the browser Purchase (eventID) and server CAPI (event_id) → Meta dedupes.
+        const orderId = `socket-wrench-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        // _fbp / _fbc cookies; if _fbc is missing it is built from ?fbclid= as fb.1.<ts>.<fbclid>.
+        const { fbp, fbc } = getFbpFbc();
         const res = await fetch("/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            id: `socket-wrench-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            id: orderId,
+            metaPixel: { fbp, fbc, eventSourceUrl: window.location.href },
             country,
             currency: market.currency,
             locale: lang === "fr" ? "fr" : "en",
@@ -86,6 +92,16 @@ export function OrderForm({
           }),
         });
         if (!res.ok) throw new Error("order_failed");
+        markOrderSaved(orderId);
+        trackPurchase(
+          {
+            value: priceUSD(market, pack.price),
+            currency: "USD",
+            content_ids: [SOCKET_WRENCH_ID],
+            order_id: orderId,
+          },
+          { phone, city, country }
+        );
       }
       setDone(true);
     } catch {
