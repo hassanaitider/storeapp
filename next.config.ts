@@ -24,6 +24,22 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // The old "clear-view-storage-organizer" listing was retired in the French-speaking
+  // markets and replaced by test-organizer-xx; keep old ad/shared links working.
+  async redirects() {
+    return ["cm", "ml", "ci", "cg"].flatMap((c) => [
+      {
+        source: `/${c}/product/clear-view-storage-organizer-${c}`,
+        destination: `/${c}/product/test-organizer-${c}`,
+        permanent: true,
+      },
+      {
+        source: `/product/clear-view-storage-organizer-${c}`,
+        destination: `/${c}/product/test-organizer-${c}`,
+        permanent: true,
+      },
+    ]);
+  },
   async headers() {
     return [
       {
