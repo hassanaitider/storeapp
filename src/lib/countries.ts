@@ -504,6 +504,11 @@ export function usesLatamThreeQtyPacks(code: string): boolean {
 }
 
 /** Language a market opens in before the visitor picks one themselves */
+/** French-speaking markets always render in French: no manual or browser-language override. */
+export function isFrenchMarket(code: CountryCode | null | undefined): boolean {
+  return !!code && FRENCH_MARKET_CODES.includes(code);
+}
+
 export function localeForCountry(code: CountryCode): Locale {
   if (ENGLISH_MARKET_CODES.includes(code)) return "en";
   if (FRENCH_MARKET_CODES.includes(code)) return "fr";

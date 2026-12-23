@@ -6,7 +6,7 @@ import { Menu, ShoppingBag, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { useT } from "@/hooks/useT";
 import { BrandLogo } from "@/components/layout/BrandLogo";
-import { STORE_MARKETS, getCountry } from "@/lib/countries";
+import { STORE_MARKETS, getCountry, isFrenchMarket } from "@/lib/countries";
 import { CURRENCIES, getCurrency } from "@/lib/currency";
 import type { CountryCode, CurrencyCode, Locale } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -57,7 +57,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          {lockedShopper ? null : (
+          {lockedShopper || isFrenchMarket(country) ? null : (
             <select
               aria-label={t.common.language}
               value={locale}

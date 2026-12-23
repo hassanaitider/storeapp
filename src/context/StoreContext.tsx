@@ -28,6 +28,7 @@ import {
   isSpanishMarket,
   isStoreMarket,
   isValidCountry,
+  isFrenchMarket,
   localeForCountry,
   usesLatamThreeQtyPacks,
 } from "@/lib/countries";
@@ -1694,8 +1695,9 @@ export function StoreProvider({
       ? localeForCountry(effectiveView)
       : state.locale;
   // Spanish copy exists only for LATAM listings; elsewhere a leftover "es" choice shows mixed English.
-  const displayLocale =
-    chosenLocale === "es" && !isSpanishMarket(displayCountry)
+  const displayLocale = isFrenchMarket(displayCountry)
+    ? "fr" // French markets never switch language (manual pick, saved pick or browser language)
+    : chosenLocale === "es" && !isSpanishMarket(displayCountry)
       ? localeForCountry(displayCountry)
       : chosenLocale;
 
