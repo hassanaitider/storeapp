@@ -28,6 +28,9 @@ const PRICES: Partial<Record<CountryCode, { price: number; step: number }>> = {
   SS: { price: 45000, step: 100 },
 };
 
+/** Store markets this page sells in. */
+export const INSPECT_PEN_COUNTRIES = (Object.keys(PRICES) as CountryCode[]).filter((c) => isStoreMarket(c));
+
 export const DEFAULT_COUNTRY: CountryCode = "CI";
 const COMPARE_RATIO = 1.5;
 

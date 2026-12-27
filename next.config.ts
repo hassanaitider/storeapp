@@ -27,7 +27,12 @@ const nextConfig: NextConfig = {
   // The old "clear-view-storage-organizer" listing was retired in the French-speaking
   // markets and replaced by test-organizer-xx; keep old ad/shared links working.
   async redirects() {
-    return ["cm", "ml", "ci", "cg"].flatMap((c) => [
+    // InspectPro is listed in the shop as inspect-pen-xx; its card opens the dedicated page.
+    const inspectPen = [
+      { source: "/:cc/product/inspect-pen-:cc2", destination: "/inspect-pen?country=:cc", permanent: false },
+      { source: "/product/inspect-pen-:cc", destination: "/inspect-pen?country=:cc", permanent: false },
+    ];
+    return [...inspectPen, ...["cm", "ml", "ci", "cg"].flatMap((c) => [
       {
         source: `/${c}/product/clear-view-storage-organizer-${c}`,
         destination: `/${c}/product/test-organizer-${c}`,
@@ -38,7 +43,7 @@ const nextConfig: NextConfig = {
         destination: `/${c}/product/test-organizer-${c}`,
         permanent: true,
       },
-    ]);
+    ])];
   },
   async headers() {
     return [

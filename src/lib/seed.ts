@@ -26,6 +26,7 @@ import { SNAP_PROSTATE_SLUG } from "./product-slugs";
 import { SAFEGUARD_ALARM_PRODUCTS } from "./seed-safeguard-alarm";
 import { STORAGE_ORGANIZER_PRODUCTS } from "./seed-storage-organizer";
 import { TEST_ORGANIZER_PRODUCTS } from "./seed-test-organizer";
+import { INSPECT_PEN_PRODUCTS } from "./seed-inspect-pen";
 import { SOCKET_WRENCH_PRODUCTS } from "./seed-socket-wrench";
 import { ELECTRIC_VEGETABLE_CHOPPER_PRODUCTS } from "./seed-electric-vegetable-chopper";
 
@@ -3474,6 +3475,7 @@ ${COD_EN}
   ...ELECTRIC_VEGETABLE_CHOPPER_PRODUCTS,
   ...TEST_ORGANIZER_PRODUCTS,
   ...SOCKET_WRENCH_PRODUCTS,
+  ...INSPECT_PEN_PRODUCTS,
 ];
 
 export const SEED_PRODUCTS: Product[] = BASE_PRODUCTS.map(withSpanishCopy).filter(
