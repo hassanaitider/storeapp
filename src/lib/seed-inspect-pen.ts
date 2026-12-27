@@ -1,6 +1,7 @@
 import {
   INSPECT_PEN_COUNTRIES,
   INSPECT_PEN_ID,
+  MAIN_PHOTO,
   MEDIA,
   getCopy,
   resolveMarket,
@@ -35,7 +36,8 @@ function productFor(code: CountryCode): Product {
     priceUSD: toUSD(m.price, m),
     marketPrices: { [code]: m.price },
     availableIn: [code],
-    images: [MEDIA.hero, ...MEDIA.photos],
+    images: [MAIN_PHOTO, ...MEDIA.photos],
+    coverImage: MAIN_PHOTO,
     colors: [],
     customColorEnabled: false,
     hideReviews: true,

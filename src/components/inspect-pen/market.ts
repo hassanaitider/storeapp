@@ -114,9 +114,16 @@ export function getCopy(lang: Lang): Dict {
   return lang === "fr" ? fr : en;
 }
 
+/**
+ * MAIN PRODUCT PHOTO: static image (JPG/PNG/WebP), never a GIF. Used on the shop card and at the top
+ * of the product page. To use your own photo: drop the file in public/products/inspect-pen/ and set
+ * its path here (use a NEW file name: /products/* is cached for a year).
+ */
+export const MAIN_PHOTO = "/products/inspect-pen/main.webp";
+
 export const MEDIA = {
-  hero: "/products/inspect-pen/product-5.webp",
-  benefits: ["product-2", "product-3", "product-4"].map((n) => `/products/inspect-pen/${n}.webp`),
+  hero: MAIN_PHOTO,
+  benefits: [1, 2, 3].map((n) => `/products/inspect-pen/benefit-${n}.webp`),
   before: "/products/inspect-pen/before.webp",
   after: "/products/inspect-pen/after.webp",
   photos: [1, 2, 3, 4, 5].map((n) => `/products/inspect-pen/photo-${n}.webp`),
