@@ -119,7 +119,7 @@ export function getCopy(lang: Lang): Dict {
  * of the product page. To use your own photo: drop the file in public/products/inspect-pen/ and set
  * its path here (use a NEW file name: /products/* is cached for a year).
  */
-export const MAIN_PHOTO = "/products/inspect-pen/main.webp";
+export const MAIN_PHOTO = "/products/inspect-pen/main-photo.webp";
 
 export const MEDIA = {
   hero: MAIN_PHOTO,
