@@ -43,6 +43,24 @@ const COUNTRY_ENV_ALIASES: Record<string, string> = { CI: "CIV", ZM: "ZMB" };
 /** Countries whose script expects exactly the 8 ColiSwift keys. */
 const EXACT_KEYS_COUNTRIES = new Set(["CI", "ZM"]);
 
+/** Products with their OWN order sheet: product id -> env var holding that sheet's webhook URL. */
+const PRODUCT_WEBHOOK_ENV: Record<string, string> = {
+  "inspectpro-led-inspection-pen": "GOOGLE_SHEETS_WEBHOOK_URL_INSPECT",
+};
+
+/** Webhook URL of the product's own sheet, when the order has such a product and the env var is set. */
+export function readProductWebhookUrl(
+  productIds: string[],
+  env: Record<string, string | undefined> = process.env
+): string | null {
+  for (const id of productIds) {
+    const name = PRODUCT_WEBHOOK_ENV[id];
+    const url = name ? env[name]?.trim() : undefined;
+    if (url && /^https:\/\//.test(url)) return url;
+  }
+  return null;
+}
+
 export function readWebhookUrl(
   env: Record<string, string | undefined> = process.env,
   country?: string
@@ -86,6 +104,7 @@ function sheetProductName(id: string): string | undefined {
 export const SHEET_PRODUCT_NAMES: Record<string, string> = {
   // Tanzania: the transparent bag is called "Bag transparent" in the sheet.
   "prod-storage-organizer-tz": "Bag transparent",
+  "inspectpro-led-inspection-pen": "InspectPro LED Inspection Pen",
 };
 
 async function seedNameLookup(): Promise<NameLookup> {
@@ -136,8 +155,11 @@ export function orderToRow(
 
 /** Posts the order to the Apps Script webhook. Never throws. */
 export async function appendOrderToSheet(order: Order): Promise<boolean> {
-  const url = readWebhookUrl(process.env, order.country);
+  // A product with its own sheet goes there only (general payload, never the country scripts).
+  const productUrl = readProductWebhookUrl(order.items.map((i) => i.productId));
+  const url = productUrl ?? readWebhookUrl(process.env, order.country);
   if (!url) return false;
+  const countryScript = !productUrl;
   try {
     const nameOf = await seedNameLookup();
     const row = orderToRow(order, nameOf);
@@ -167,7 +189,9 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
     };
     // Côte d'Ivoire and Zambia scripts expect exactly these keys.
     const payload =
-      order.country === "CI"
+      !countryScript
+        ? generalPayload
+        : order.country === "CI"
         ? {
             // ColiSwift CIV template, columns A→K in this exact order.
             external_id: order.id,
@@ -215,12 +239,12 @@ export async function appendOrderToSheet(order: Order): Promise<boolean> {
     };
 
     let result = await post(payload);
-    if (!result.ok && result.retryable && EXACT_KEYS_COUNTRIES.has(order.country)) {
+    if (!result.ok && result.retryable && countryScript && EXACT_KEYS_COUNTRIES.has(order.country)) {
       // The script reported an error (nothing written): try once more and tell it
       // that the first send failed.
       result = await post({ ...payload, coliswift_sent: false });
     }
-    if (EXACT_KEYS_COUNTRIES.has(order.country)) {
+    if (countryScript && EXACT_KEYS_COUNTRIES.has(order.country)) {
       console.log("coliswift_sent", order.id, order.country, result.ok);
     }
     if (!result.ok) throw new Error(`webhook ${result.detail}`);
