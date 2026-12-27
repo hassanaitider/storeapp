@@ -26,7 +26,7 @@ const FIELDS: { key: Field; type: string; mode?: "tel"; auto: string }[] = [
 /** Cash-on-delivery BuyBox. Orders go to /api/orders (saved, Meta CAPI, Google Sheets). */
 export function OrderForm({ market }: { market: Market }) {
   const t = getCopy(market.lang);
-  const [qty, setQty] = useState<number>(2);
+  const [qty, setQty] = useState<number>(OFFERS[0].qty);
   const [values, setValues] = useState<Record<Field, string>>({ name: "", phone: "", city: "", address: "" });
   const [errors, setErrors] = useState<Partial<Record<Field, boolean>>>({});
   const [busy, setBusy] = useState(false);
