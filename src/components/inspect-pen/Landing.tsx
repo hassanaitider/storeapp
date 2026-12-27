@@ -74,7 +74,8 @@ export function Landing({ urlCountry }: { urlCountry?: string }) {
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {t.benefits.items.map((b, i) => (
             <article key={b.t} className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-              <Image src={MEDIA.benefits[i]} alt={b.t} width={360} height={360} sizes="(min-width: 768px) 33vw, 100vw" className="aspect-square w-full object-cover" />
+              {/* Animated WebP: unoptimized so Next.js does not freeze it into a still frame */}
+              <Image src={MEDIA.benefits[i]} alt={b.t} width={360} height={360} unoptimized sizes="(min-width: 768px) 33vw, 100vw" className="aspect-square w-full object-cover" />
               <div className="p-4 text-start">
                 <h3 className="text-lg font-bold">{b.t}</h3>
                 <p className="mt-1 text-slate-600">{b.d}</p>

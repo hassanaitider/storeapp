@@ -131,7 +131,7 @@ export const COVER_PHOTO: Record<Lang, string> = {
 export const MAIN_PHOTO_SIZE = { width: 1600, height: 620 };
 
 export const MEDIA = {
-  benefits: [1, 2, 3].map((n) => `/products/inspect-pen/benefit-${n}.webp`),
+  benefits: [1, 2, 3].map((n) => `/products/inspect-pen/benefit-anim-${n}.webp`),
   before: "/products/inspect-pen/before.webp",
   after: "/products/inspect-pen/after.webp",
   photos: [1, 2, 3, 4, 5].map((n) => `/products/inspect-pen/photo-${n}.webp`),
