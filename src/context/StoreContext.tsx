@@ -434,6 +434,18 @@ function mergeProductsWithSeed(stored: Product[] | undefined): Product[] {
         qtyOffers: p.qtyOffers?.length ? p.qtyOffers : seed.qtyOffers,
       };
 
+      // InspectPro: photos and prices live in the seed; a cached copy must never keep a deleted image
+      // (a missing file shows the car-vacuum fallback on the shop card).
+      if (/^inspectpro-led-inspection-pen-[a-z]{2}$/i.test(seed.id)) {
+        return {
+          ...base,
+          images: [...(seed.images ?? [])],
+          coverImage: seed.coverImage,
+          priceUSD: seed.priceUSD,
+          marketPrices: { ...(seed.marketPrices ?? {}) },
+        };
+      }
+
       // Content for these SKUs lives in the seed; shoppers' cached copies must not keep old packs/photos.
       if (SEED_CONTENT_IDS.has(seed.id)) {
         return {
