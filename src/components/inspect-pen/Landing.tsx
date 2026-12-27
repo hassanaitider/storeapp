@@ -7,6 +7,8 @@ import { trackViewContent } from "@/lib/fb";
 import { OrderForm } from "./OrderForm";
 import {
   INSPECT_PEN_ID,
+  MAIN_PHOTO,
+  MAIN_PHOTO_SIZE,
   MEDIA,
   REVIEWS,
   comparePrice,
@@ -140,22 +142,20 @@ export function Landing({ urlCountry }: { urlCountry?: string }) {
 function Hero({ market }: { market: Market }) {
   const t = getCopy(market.lang);
   return (
-    <section className="mx-auto max-w-5xl px-4 pb-10 pt-6 md:grid md:grid-cols-2 md:items-start md:gap-10 md:pt-12">
-      {/* Mobile first: image, then title, price and the order box right under the price */}
-      <div className="md:sticky md:top-6">
-        <Image
-          src={MEDIA.hero}
-          alt={t.hero.title}
-          width={400}
-          height={400}
-          priority
-          sizes="(min-width: 768px) 448px, 100vw"
-          className="mx-auto aspect-square w-full max-w-md rounded-3xl object-cover shadow-xl"
-        />
-      </div>
+    <section className="mx-auto max-w-5xl px-4 pb-10 pt-6 md:pt-10">
+      {/* Mobile first: the main photo (static banner) first, then title, price, and the order box right under the price */}
+      <Image
+        src={MAIN_PHOTO[market.lang]}
+        alt={t.hero.title}
+        width={MAIN_PHOTO_SIZE.width}
+        height={MAIN_PHOTO_SIZE.height}
+        priority
+        sizes="(min-width: 1024px) 1024px, 100vw"
+        className="h-auto w-full rounded-3xl shadow-xl"
+      />
 
-      <div className="mt-6 text-start md:mt-0">
-        <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl md:text-5xl">{t.hero.title}</h1>
+      <div className="mx-auto mt-6 max-w-xl text-start md:mt-10">
+        <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t.hero.title}</h1>
         <p className="mt-3 text-base text-slate-600 sm:text-lg">{t.hero.subtitle}</p>
 
         <div className="mt-5 flex flex-wrap items-baseline gap-3">
@@ -169,7 +169,7 @@ function Hero({ market }: { market: Market }) {
         {/* BuyBox / checkout: directly under the price */}
         <OrderForm key={market.country} market={market} />
 
-        <p className="mt-3 text-center text-sm text-slate-500 md:text-start">{t.hero.note}</p>
+        <p className="mt-3 text-center text-sm text-slate-500">{t.hero.note}</p>
       </div>
     </section>
   );

@@ -115,14 +115,22 @@ export function getCopy(lang: Lang): Dict {
 }
 
 /**
- * MAIN PRODUCT PHOTO: static image (JPG/PNG/WebP), never a GIF. Used on the shop card and at the top
- * of the product page. To use your own photo: drop the file in public/products/inspect-pen/ and set
- * its path here (use a NEW file name: /products/* is cached for a year).
+ * MAIN PRODUCT PHOTO (static, never a GIF): wide banner at the top of the product page, one per
+ * language, and a square crop of it for the shop card. Use NEW file names when replacing them
+ * (/products/* is cached for a year).
  */
-export const MAIN_PHOTO = "/products/inspect-pen/main-photo.webp";
+export const MAIN_PHOTO: Record<Lang, string> = {
+  en: "/products/inspect-pen/main-en.webp",
+  fr: "/products/inspect-pen/main-fr.webp",
+};
+export const COVER_PHOTO: Record<Lang, string> = {
+  en: "/products/inspect-pen/cover-en.webp",
+  fr: "/products/inspect-pen/cover-fr.webp",
+};
+/** Intrinsic size of the banners (for layout without shift). */
+export const MAIN_PHOTO_SIZE = { width: 1600, height: 620 };
 
 export const MEDIA = {
-  hero: MAIN_PHOTO,
   benefits: [1, 2, 3].map((n) => `/products/inspect-pen/benefit-${n}.webp`),
   before: "/products/inspect-pen/before.webp",
   after: "/products/inspect-pen/after.webp",
