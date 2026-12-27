@@ -17,6 +17,8 @@ const PRICES: Partial<Record<CountryCode, { price: number; step: number }>> = {
   BF: { price: 22000, step: 100 },
   CM: { price: 22000, step: 100 },
   GA: { price: 22000, step: 100 },
+  TG: { price: 22000, step: 100 },
+  BJ: { price: 22000, step: 100 },
   CG: { price: 22000, step: 100 },
   CD: { price: 87000, step: 100 },
   GN: { price: 329000, step: 100 },
