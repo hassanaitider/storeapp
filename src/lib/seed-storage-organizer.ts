@@ -19,7 +19,7 @@ const MARKET_PRICES: Partial<Record<CountryCode, number>> = {
   UG: 65000, // 2 pieces = 130,000 UGX
   GH: 249.5,
   SS: 67500,
-  ZA: 285, // ZAR (1,995 KES at the store rate)
+  ZA: 649, // ZAR per piece
   ZW: 15, // USD
 };
 
