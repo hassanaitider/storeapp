@@ -303,8 +303,8 @@ const SEED_CONTENT_ID_LIST = new Set([
 const SEED_CONTENT_IDS = {
   has: (id: string) =>
     SEED_CONTENT_ID_LIST.has(id) ||
-    /^prod-electric-vegetable-chopper-    (ma|ke|ug|tz|zm|cm|sn|ml|gn|ci|cd|cg|gh|ss)$/i.test(id) ||
-        /^prod-safeguard-alarm-(ke|ug|tz|zm|cm|gh|ss)$/i.test(id) ||
+    /^prod-electric-vegetable-chopper-    (ma|ke|ug|tz|zm|cm|sn|ml|gn|ci|cd|cg|gh|ss|za|zw)$/i.test(id) ||
+        /^prod-safeguard-alarm-(ke|ug|tz|zm|cm|gh|ss|za|zw)$/i.test(id) ||
     /^prod-chair-cover-[a-z]{2}$/i.test(id) ||
     /^prod-screwdriver-(ly|lb)$/i.test(id),
 };

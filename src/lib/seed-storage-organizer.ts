@@ -8,6 +8,8 @@ const MARKETS: CountryCode[] = [
   "UG",
   "GH",
   "SS",
+  "ZA",
+  "ZW",
 ];
 
 const MARKET_PRICES: Partial<Record<CountryCode, number>> = {
@@ -17,6 +19,8 @@ const MARKET_PRICES: Partial<Record<CountryCode, number>> = {
   UG: 65000, // 2 pieces = 130,000 UGX
   GH: 249.5,
   SS: 67500,
+  ZA: 285, // ZAR (1,995 KES at the store rate)
+  ZW: 15, // USD
 };
 
 const IMAGES = [

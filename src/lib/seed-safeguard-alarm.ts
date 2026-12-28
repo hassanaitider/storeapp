@@ -258,7 +258,7 @@ ${COD_EN}
   },
 ];
 
-const OTHER_ENGLISH_MARKETS: CountryCode[] = ["UG", "TZ", "ZM", "CM", "GH", "SS"];
+const OTHER_ENGLISH_MARKETS: CountryCode[] = ["UG", "TZ", "ZM", "CM", "GH", "SS", "ZA", "ZW"];
 
 function convertKenyaPrice(amount: number, country: CountryCode): number {
   const currency = currencyForCountry(country);

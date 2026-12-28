@@ -16,6 +16,8 @@ const AFRICAN_MARKETS = [
   "CG",
   "GH",
   "SS",
+  "ZA",
+  "ZW",
 ] as const;
 
 const FRENCH_CHOPPER_MARKETS: readonly string[] = ["SN", "ML", "GN", "CI", "CD", "CG"];

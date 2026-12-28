@@ -384,6 +384,9 @@ const MARKET_DEFS: Record<string, MarketDef> = {
   ZM: { currency: "ZMW", lang: "en", prices: [770, 1389, 1850] },
   KE: { currency: "KES", lang: "en", prices: [4700, 8300, 11100] },
   UG: { currency: "UGX", lang: "en", prices: [157500, 283500, 378000] },
+  // Kenya prices at the store rate: ZAR 18.5, USD 1 per 129.5 KES
+  ZA: { currency: "ZAR", lang: "en", prices: [671, 1186, 1586] },
+  ZW: { currency: "USD", lang: "en", prices: [36, 64, 86] },
   // Francophone countries that really use the CFA franc (same price, 1 XAF = 1 XOF)
   SN: { currency: "XOF", lang: "fr", prices: FR_XOF },
   CI: { currency: "XOF", lang: "fr", prices: FR_XOF },
