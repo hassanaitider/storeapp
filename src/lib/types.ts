@@ -44,6 +44,8 @@ export type CountryCode =
   | "CG"
   | "GH"
   | "SS"
+  | "ZA"
+  | "ZW"
   | "BF"
   | "TG"
   | "GA"
@@ -87,6 +89,7 @@ export type CurrencyCode =
   | "CDF"
   | "GHS"
   | "SSP"
+  | "ZAR"
   | "EUR";
 
 export interface Category {

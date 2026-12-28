@@ -28,6 +28,8 @@ const PRICES: Partial<Record<CountryCode, { price: number; step: number }>> = {
   UG: { price: 135000, step: 100 },
   GH: { price: 399, step: 1 },
   SS: { price: 45000, step: 100 },
+  ZA: { price: 599, step: 1 }, // ZAR
+  ZW: { price: 32, step: 1 }, // USD (599 ZAR at 18.5)
 };
 
 /** Store markets this page sells in. */

@@ -317,6 +317,24 @@ export const COUNTRIES: CountryInfo[] = [
     dial: "+242",
   },
   {
+    code: "ZA",
+    nameAr: "جنوب أفريقيا",
+    nameEn: "South Africa",
+    nameFr: "Afrique du Sud",
+    currency: "ZAR",
+    flag: "🇿🇦",
+    dial: "+27",
+  },
+  {
+    code: "ZW",
+    nameAr: "زيمبابوي",
+    nameEn: "Zimbabwe",
+    nameFr: "Zimbabwe",
+    currency: "USD",
+    flag: "🇿🇼",
+    dial: "+263",
+  },
+  {
     code: "GH",
     nameAr: "غانا",
     nameEn: "Ghana",
@@ -407,6 +425,8 @@ export const STORE_MARKET_CODES: CountryCode[] = [
   "CG",
   "GH",
   "SS",
+  "ZA",
+  "ZW",
   "BF",
   "TG",
   "GA",
@@ -429,6 +449,8 @@ export const AFRICAN_STORE_MARKET_CODES: CountryCode[] = [
   "CG",
   "GH",
   "SS",
+  "ZA",
+  "ZW",
   "BF",
   "TG",
   "GA",
@@ -443,6 +465,8 @@ export const ENGLISH_MARKET_CODES: CountryCode[] = [
   "ZM",
   "GH",
   "SS",
+  "ZA",
+  "ZW",
 ];
 
 /** Markets where the storefront defaults to Spanish */
@@ -587,6 +611,8 @@ export function countryFromLocationSettings(
   if (tz === "europe/paris") return "FR";
   if (tz === "africa/accra") return "GH";
   if (tz === "africa/juba") return "SS";
+  if (tz === "africa/johannesburg") return "ZA";
+  if (tz === "africa/harare") return "ZW";
 
   if (tz.includes("mexico_city") || tz.includes("monterrey") || tz.includes("cancun")) {
     return "MX";
@@ -625,6 +651,8 @@ export function countryFromLocationSettings(
     if (l.endsWith("-cg")) return "CG";
     if (l.endsWith("-gh")) return "GH";
     if (l.endsWith("-ss")) return "SS";
+    if (l.endsWith("-za")) return "ZA";
+    if (l.endsWith("-zw")) return "ZW";
     if (l === "es-mx") return "MX";
     if (l === "es-ar") return "AR";
     if (l === "es-cr") return "CR";

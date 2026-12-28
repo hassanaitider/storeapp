@@ -68,6 +68,8 @@ const CATEGORY_IMAGES: Record<string, string> = {
   FR: "/categories/flag-fr.svg",
   GH: "/categories/flag-gh.svg",
   SS: "/categories/flag-ss.svg",
+  ZA: "/categories/flag-za.svg",
+  ZW: "/categories/flag-zw.svg",
 };
 
 /** One category per open market, generated from STORE_MARKETS */

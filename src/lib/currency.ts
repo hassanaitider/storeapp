@@ -39,6 +39,7 @@ export const DEFAULT_CURRENCY_RATES: Record<CurrencyCode, number> = {
   EUR: 0.92,
   GHS: 12,
   SSP: 4500,
+  ZAR: 18.5,
 };
 
 /** Approximate retail FX rates relative to USD (display) */
@@ -348,6 +349,15 @@ export const CURRENCIES: CurrencyInfo[] = [
     nameEn: "Ghanaian Cedi",
     symbol: "GH₵",
     rate: DEFAULT_CURRENCY_RATES.GHS,
+    region: "africa",
+  },
+  {
+    code: "ZAR",
+    nameAr: "راند جنوب أفريقي",
+    nameEn: "South African Rand",
+    nameFr: "Rand sud-africain",
+    symbol: "R",
+    rate: DEFAULT_CURRENCY_RATES.ZAR,
     region: "africa",
   },
   {
