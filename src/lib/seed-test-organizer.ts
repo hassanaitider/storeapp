@@ -28,6 +28,8 @@ const MARKETS: CountryCode[] = [
   "GN",
   "CD",
   "FR",
+  "ZA",
+  "ZW",
 ];
 
 /**
@@ -54,6 +56,8 @@ const CFA_PRICE_MARKETS: CountryCode[] = [
 const UNIT_PRICE_LOCAL: Partial<Record<CountryCode, number>> = {
   GN: 180000, // GNF
   CD: 35250, // CDF
+  ZA: 339, // ZAR: 22,000 XOF for 2 pieces = 36.7 USD at 18.5
+  ZW: 18, // USD
 };
 
 function bundleOffers(country: CountryCode, unit?: number): ProductQtyOffer[] {
@@ -69,9 +73,11 @@ function bundleOffers(country: CountryCode, unit?: number): ProductQtyOffer[] {
       ? {
           marketPrices: {
             [country]:
-              Math.round(
-                unit * tier.quantity * (1 - tier.discountPercent / 100) * 100
-              ) / 100,
+              country === "ZA" || country === "ZW"
+                ? Math.round(unit * tier.quantity * (1 - tier.discountPercent / 100))
+                : Math.round(
+                    unit * tier.quantity * (1 - tier.discountPercent / 100) * 100
+                  ) / 100,
           },
         }
       : {}),
@@ -112,7 +118,7 @@ function productFor(country: CountryCode): Product {
     slug: isSenegal ? "test-organizer" : `test-organizer-${suffix}`,
     categoryId: `cat-${country}`,
     nameAr: "منظم تخزين تجريبي",
-    nameEn: "Test Organizer",
+    nameEn: "Transparent Organizer Bag",
     nameFr: "Organisateur de rangement",
     descriptionAr:
       "<p>منظم تخزين شفاف قابل للطي لترتيب الملابس والبطانيات والألعاب والكتب.</p>",
