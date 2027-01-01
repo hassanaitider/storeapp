@@ -314,7 +314,7 @@ const SEED_CONTENT_IDS = {
  * older saved copies would otherwise keep showing superseded prices.
  */
 const SEED_PRICING_AUTHORITATIVE =
-  /^prod-(storage-organizer|safeguard-alarm)-ug$|^prod-test-organizer-/i;
+  /^prod-(storage-organizer|safeguard-alarm)-ug$|^prod-test-organizer-|^prod-pile-rechargeable-/i;
 
 function mergeProductsWithSeed(stored: Product[] | undefined): Product[] {
   if (!stored?.length) return cloneSeedProducts();
