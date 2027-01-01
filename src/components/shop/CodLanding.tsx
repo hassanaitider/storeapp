@@ -2,7 +2,6 @@
 
 import {
   BadgeCheck,
-  Check,
   ChevronDown,
   HandCoins,
   RotateCcw,
@@ -165,7 +164,6 @@ export function BenefitsGrid({
   const landing = product.landing;
   const benefits = collectBenefits(product, locale);
   const checklist = pickList(landing, "benefits", locale);
-  const specs = landing?.sections?.length ? pickList(product, "details", locale) : [];
 
   if (!benefits.length) return null;
 
@@ -248,22 +246,6 @@ export function BenefitsGrid({
               <li key={b} className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3">
                 <BadgeCheck className="h-5 w-5 shrink-0 text-brand-300" />
                 <span className="text-[15px] font-semibold">{b}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {specs.length > 0 ? (
-        <section className="mx-auto max-w-3xl rounded-[1.5rem] border border-sand-200 bg-white p-5 shadow-[0_10px_34px_rgba(14,34,29,0.05)] sm:p-8">
-          <h3 className="text-xl font-bold text-ink-900">{t.product.details}</h3>
-          <ul className="mt-4 grid gap-x-6 sm:grid-cols-2">
-            {specs.map((d) => (
-              <li key={d} className="flex items-start gap-3 border-b border-sand-100 py-3 text-ink-800">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100">
-                  <Check className="h-3.5 w-3.5 text-brand-700" />
-                </span>
-                <span className="text-[15px] leading-relaxed">{d}</span>
               </li>
             ))}
           </ul>
