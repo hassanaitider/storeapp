@@ -290,9 +290,9 @@ function productFor(code: CountryCode): Product {
         titleAr: s.titleEn, titleEn: s.titleEn, titleFr: s.titleFr, titleSw: s.titleSw,
         bodyAr: s.bodyEn, bodyEn: s.bodyEn, bodyFr: s.bodyFr, bodySw: s.bodySw,
       })),
-      benefitsAr: [...DATA.specEn],
-      benefitsEn: [...DATA.specEn],
-      benefitsFr: [...DATA.specFr],
+      benefitsAr: [],
+      benefitsEn: [],
+      benefitsFr: [],
       faq: DATA.faq.map((f) => ({
         questionAr: f.qEn, questionEn: f.qEn, questionFr: f.qFr,
         answerAr: f.aEn, answerEn: f.aEn, answerFr: f.aFr,
